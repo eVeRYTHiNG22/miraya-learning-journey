@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Precision Drill 61: Mathematics</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230a0d14'/><text x='32' y='45' font-family='Georgia,serif' font-size='40' font-weight='bold' text-anchor='middle' fill='%237c8cff'>M</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;1,9..144,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:       #0a0d14;
+    --surface:  #121826;
+    --surface2: #19202f;
+    --border:   #263247;
+    --text:     #d6deec;
+    --muted:    #7b8aa8;
+    --bright:   #f0f4ff;
+
+    /* ── chemistry accents (energy / state axis) — same identity as the notes ──
+       --motion = SOLID (blue) · --cyan = LIQUID (teal) · --force = GAS (coral)
+       --energy = HEAT/ENERGY (amber) · --momentum = DIFFUSION (violet)
+       --power = correct / marks earned (green, fixed role)
+       --rose  = alerts / must-memorise (magenta, fixed role) */
+    --motion:   #5b8dee;
+    --cyan:     #36c9b0;
+    --force:    #f06070;
+    --energy:   #f0b144;
+    --energy2:  #f0b144;
+    --momentum: #a57ef5;
+    --power:    #4ec994;
+    --rose:     #f25cc1;
+  }
+
+  body[data-theme="light"] {
+    --bg:       #f4f1e8;
+    --surface:  #fffdf8;
+    --surface2: #efeadd;
+    --border:   #ddd6c4;
+    --text:     #2c313c;
+    --muted:    #6f7484;
+    --bright:   #14181f;
+
+    --motion:   #1769d6;
+    --cyan:     #0b7a67;
+    --force:    #cb2531;
+    --energy:   #8f5d00;
+    --energy2:  #8f5d00;
+    --momentum: #5b40d6;
+    --power:    #107a50;
+    --rose:     #ad1a7d;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    line-height: 1.72;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color .35s ease, color .35s ease;
+  }
+
+  /* ambient field — cool (solid) up top, warm (gas) below: the energy axis */
+  body::before {
+    content:'';
+    position:fixed; inset:0;
+    background:
+      radial-gradient(ellipse 85% 55% at 50% -12%, #123a6626 0%, transparent 60%),
+      radial-gradient(ellipse 95% 55% at 50% 114%, #5a221826 0%, transparent 60%),
+      radial-gradient(ellipse at 90% 6%,            #2a1c5520 0%, transparent 48%);
+    pointer-events:none; z-index:0;
+  }
+  body[data-theme="light"]::before {
+    background:
+      radial-gradient(ellipse 85% 55% at 50% -12%, #9cc4ff20 0%, transparent 60%),
+      radial-gradient(ellipse 95% 55% at 50% 114%, #ffc7a022 0%, transparent 60%);
+  }
+
+  .page {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 58px 40px 120px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── THEME TOGGLE ── */
+  .theme-toggle{position:fixed;top:70px;right:16px;z-index:10000;width:40px;height:40px;
+    border-radius:50%;display:flex;align-items:center;justify-content:center;
+    background:var(--surface);border:1px solid var(--border);color:var(--text);
+    font-size:17px;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.3);
+    transition:transform .25s,border-color .2s,background-color .35s;line-height:1;}
+  .theme-toggle:hover{transform:rotate(18deg);border-color:var(--motion);}
+  .theme-toggle:focus-visible{outline:2px solid var(--motion);outline-offset:3px;}
+  .hub-home{position:fixed;top:70px;left:16px;z-index:10000;width:40px;height:40px;
+    display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:17px;
+    border-radius:11px;border:1px solid var(--border);background:var(--surface);color:var(--text);
+    cursor:pointer;transition:transform .2s ease,border-color .2s ease;}
+  .hub-home:hover{transform:translateY(-2px);border-color:var(--motion);}
+  .hub-home:focus-visible{outline:2px solid var(--motion);outline-offset:3px;}
+
+  /* ── HEADER ── */
+  .header { margin-bottom: 30px; padding-bottom: 26px; border-bottom: 1px solid var(--border); }
+  .chip {
+    display: inline-block;
+    background: linear-gradient(135deg, #0e2c40, #2a1840);
+    border: 1px solid #2f4a66;
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--motion);
+    margin-bottom: 18px;
+  }
+  body[data-theme="light"] .chip { background: linear-gradient(135deg,#e3eefb,#efe6fb); border-color:#cdd9f0; }
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(2rem, 5vw, 3.1rem);
+    font-weight: 800;
+    color: var(--bright);
+    line-height: 1.06;
+    letter-spacing: -0.01em;
+    margin-bottom: 14px;
+  }
+  h1 .a { color: var(--motion); }
+  h1 .b { color: var(--cyan); }
+  h1 .c { color: var(--force); }
+  .header-sub { color: var(--muted); font-size: 14px; max-width: 620px; }
+
+  /* ── FRONT SHEET (exam meta + controls) ── */
+  .front {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 26px 28px;
+    margin-bottom: 40px;
+    transition: background-color .35s, border-color .35s;
+  }
+  .front h2, .results h2, .ms-collated h2 {
+    font-family:'Fraunces',serif; font-size:1.35rem; font-weight:700;
+    color:var(--bright); margin-bottom:14px;
+  }
+  .meta-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px 26px; margin-bottom:20px; }
+  @media (max-width:620px){ .meta-grid{ grid-template-columns:1fr; } }
+  .meta-item .k {
+    font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.14em;
+    text-transform:uppercase; color:var(--muted); margin-bottom:2px;
+  }
+  .meta-item .v { color:var(--bright); font-weight:600; font-size:15px; }
+  .instructions { list-style:none; margin:6px 0 0; }
+  .instructions li { position:relative; padding-left:22px; margin-bottom:7px; font-size:14px; color:var(--text); }
+  .instructions li::before {
+    content:'▸'; position:absolute; left:2px; top:0; color:var(--motion); font-size:13px;
+  }
+
+  /* mode + start controls */
+  /* During the exam the front sheet collapses to its REFERENCE matter only (data,
+     rubric, List of formulas) — the real board keeps its data/formula page in front
+     of the candidate for the whole paper, so ours must not vanish on start.
+     Tag purely administrative bullets <li class="admin"> so they drop away. */
+  #front.started > h2, #front.started .meta-grid, #front.started .controls,
+  #front.started .instructions li.admin { display:none; }
+  #front.started { margin-bottom:16px; padding-bottom:4px; }
+
+  .controls { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-top:22px;
+    padding-top:20px; border-top:1px solid var(--border); }
+  .btn {
+    font-family:'Inter',sans-serif; font-weight:600; font-size:14px; cursor:pointer;
+    border-radius:9px; padding:11px 20px; border:1px solid var(--border);
+    background:var(--surface2); color:var(--text);
+    transition:transform .15s, border-color .2s, background-color .2s, color .2s;
+  }
+  .btn:hover { transform:translateY(-2px); }
+  .btn:focus-visible { outline:2px solid var(--motion); outline-offset:3px; }
+  .btn.primary { background:var(--motion); border-color:var(--motion); color:#fff; }
+  body[data-theme="light"] .btn.primary { color:#fff; }
+  .btn.ghost { background:transparent; }
+  .controls .hint { font-size:12.5px; color:var(--muted); flex-basis:100%; }
+
+  /* ── STICKY EXAM BAR ── */
+  .exam-bar {
+    position:fixed; top:0; left:0; right:0; z-index:9000;
+    display:none; align-items:center; gap:18px;
+    padding:11px 20px; background:var(--surface); border-bottom:1px solid var(--border);
+    box-shadow:0 6px 22px rgba(0,0,0,.28); transition:background-color .35s,border-color .35s;
+  }
+  .exam-bar.show { display:flex; }
+  .exam-bar .timer {
+    font-family:'JetBrains Mono',monospace; font-size:20px; font-weight:600;
+    color:var(--bright); letter-spacing:.04em; min-width:96px;
+  }
+  .exam-bar .timer .lbl { display:block; font-size:9px; letter-spacing:.16em; color:var(--muted); }
+  .exam-bar.warn .timer { color:var(--energy); }
+  .exam-bar.danger .timer { color:var(--force); }
+  .exam-bar .prog { font-size:12.5px; color:var(--muted); }
+  .exam-bar .prog b { color:var(--text); }
+  .exam-bar .spacer { flex:1; }
+  .exam-bar .mode-tag {
+    font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.14em;
+    text-transform:uppercase; color:var(--cyan); border:1px solid var(--border);
+    border-radius:20px; padding:3px 11px;
+  }
+
+  /* ── SECTION HEADINGS ── */
+  .sec-head { margin:46px 0 8px; }
+  .sec-label {
+    font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.2em;
+    text-transform:uppercase; color:var(--muted); margin-bottom:4px;
+  }
+  .sec-head h2 { font-family:'Fraunces',serif; font-size:1.5rem; font-weight:700; color:var(--bright); }
+  .sec-head .sec-sub { font-size:13px; color:var(--muted); margin-top:2px; }
+
+  /* ── QUESTION ── */
+  .q {
+    background:var(--surface); border:1px solid var(--border); border-radius:13px;
+    padding:22px 24px; margin:18px 0;
+    transition:background-color .35s, border-color .35s;
+  }
+  .q-head { display:flex; align-items:baseline; gap:12px; margin-bottom:10px; }
+  .q-no {
+    font-family:'Fraunces',serif; font-weight:700; font-size:1.15rem; color:var(--motion);
+    min-width:26px;
+  }
+  .q-stem { color:var(--text); }
+
+  /* ── drill-specific: the subject tag on every question, and the named-slip callout ── */
+  .subj {
+    display:inline-block; margin-right:9px; padding:2px 9px; border-radius:20px;
+    font-family:'JetBrains Mono',monospace; font-size:9.5px; font-weight:600;
+    letter-spacing:.14em; text-transform:uppercase; vertical-align:middle;
+    border:1px solid currentColor; background:color-mix(in srgb, currentColor 12%, transparent);
+  }
+  .subj.maths { color:#7c8cff; }
+  .subj.phys  { color:#46a8ff; }
+  .subj.chem  { color:#36c9b0; }
+  .trap { font-weight:700; color:var(--energy, #e8b04b); }
+  .q-stem p { margin-bottom:8px; }
+  .marks {
+    margin-left:auto; flex-shrink:0;
+    font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--muted);
+    border:1px solid var(--border); border-radius:6px; padding:2px 9px; white-space:nowrap;
+  }
+  .ctx {
+    border-left:3px solid var(--cyan);
+    background:linear-gradient(90deg,#06241f55,transparent);
+    padding:10px 16px; margin:10px 0 14px; border-radius:0 8px 8px 0; font-size:13.6px;
+  }
+  body[data-theme="light"] .ctx { background:linear-gradient(90deg,#def3ee99,transparent); }
+
+  .part { margin:14px 0; }
+  .part-label { font-weight:600; color:var(--bright); margin-right:6px; }
+  .part-prompt { display:inline; }
+  .part .marks-inline {
+    font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--muted); margin-left:6px;
+  }
+
+  /* MCQ options */
+  .opts { list-style:none; margin:12px 0 2px; display:grid; gap:8px; }
+  .opt {
+    display:flex; gap:11px; align-items:flex-start; cursor:pointer;
+    border:1px solid var(--border); border-radius:9px; padding:9px 14px;
+    background:var(--surface2); transition:border-color .15s, background-color .2s;
+  }
+  .opt:hover { border-color:var(--motion); }
+  .opt input { margin-top:5px; accent-color:var(--motion); }
+  .opt .opt-key { font-family:'JetBrains Mono',monospace; font-weight:600; color:var(--motion); margin-right:2px; }
+  .opt.correct { border-color:var(--power); background:#10241a; }
+  .opt.wrong   { border-color:var(--force); background:#2a1113; }
+  body[data-theme="light"] .opt.correct { background:#e7f6ee; }
+  body[data-theme="light"] .opt.wrong   { background:#fbe4e6; }
+  .opt .verdict { margin-left:auto; font-family:'JetBrains Mono',monospace; font-size:11px; }
+  .opt.correct .verdict { color:var(--power); }
+  .opt.wrong .verdict { color:var(--force); }
+
+  /* written answer area */
+  textarea.ans {
+    width:100%; margin-top:9px; resize:vertical; min-height:60px;
+    background:var(--surface2); color:var(--text);
+    border:1px solid var(--border); border-radius:9px; padding:10px 13px;
+    font-family:'Inter',sans-serif; font-size:14px; line-height:1.6;
+    transition:background-color .35s, border-color .2s;
+  }
+  textarea.ans:focus { outline:none; border-color:var(--motion); }
+  textarea.ans:disabled { opacity:.85; }
+
+  .num-row { display:flex; align-items:center; gap:10px; margin-top:9px; flex-wrap:wrap; }
+  input.num {
+    width:150px; background:var(--surface2); color:var(--text);
+    border:1px solid var(--border); border-radius:9px; padding:9px 13px;
+    font-family:'JetBrains Mono',monospace; font-size:15px;
+    transition:background-color .35s, border-color .2s;
+  }
+  input.num:focus { outline:none; border-color:var(--motion); }
+  input.num.correct { border-color:var(--power); }
+  input.num.wrong   { border-color:var(--force); }
+  .num-unit { font-family:'JetBrains Mono',monospace; color:var(--muted); font-size:14px; }
+  .num-verdict { font-family:'JetBrains Mono',monospace; font-size:12px; }
+
+  /* ── FIGURES / DIAGRAMS (theme-aware inline SVG) ── */
+  .fig {
+    margin:12px 0 6px; padding:14px; border:1px solid var(--border);
+    border-radius:10px; background:var(--surface2); text-align:center;
+    transition:background-color .35s, border-color .2s;
+  }
+  .fig svg { max-width:100%; height:auto; color:var(--text); }
+  .fig svg text { fill:var(--text); font-family:'Inter',sans-serif; }
+  .fig .fig-cap {
+    margin-top:8px; font-size:11.5px; color:var(--muted);
+    font-family:'JetBrains Mono',monospace; letter-spacing:.03em;
+  }
+  /* graph/grid helpers reusable inside authored SVG */
+  .fig .grid-line { stroke:var(--border); stroke-width:1; }
+  .fig .axis      { stroke:var(--text); stroke-width:1.6; }
+  .fig .plot      { stroke:var(--motion); stroke-width:2.4; fill:none; }
+  .fig .accent    { stroke:var(--force); }
+  /* deltas for the generated diagrams: the base rule sets .plot{fill:none}, but the
+     shapes below are drawn shaded, and .accent needs a colour for currentColor fills */
+  .fig .accent           { color:var(--force); }
+  .fig .plot.shade       { fill:currentColor; fill-opacity:.13; }
+  .fig .accent.shade     { fill:currentColor; fill-opacity:.16; }
+
+  /* Figures on the PRINT path.  The main @media print block whitens the page and sets
+     .fig{background:#fff}, but it does NOT pin the caption colour or the SVG stroke
+     colours, so .fig-cap prints near-invisible and grid/axis/plot keep their theme
+     values.  Measured 2026-08-29 by rendering drill 37 twice with the print block
+     forced on, before and after: the real gain is caption legibility, pinned strokes,
+     and break-inside:avoid so a figure cannot split across a page boundary.  (The
+     earlier note here claimed an unpatched .fig "prints a dark panel"; that is not
+     what the render shows — the basic rule already whitens the panel.)
+     Backported to Drills 32-41 on 2026-08-29; every drill that has figures now carries it. */
+  @media print {
+    .fig            { background:#fff !important; border-color:#999 !important;
+                      break-inside:avoid; }
+    .fig svg text   { fill:#000 !important; }
+    .fig .fig-cap   { color:#444 !important; }
+    .fig .grid-line { stroke:#b9b9b9 !important; }
+    .fig .axis      { stroke:#000 !important; }
+    .fig .plot      { stroke:#1c4e9c !important; }
+    .fig .accent    { stroke:#b03a2e !important; color:#b03a2e !important; }
+  }
+
+  /* ── Drills 52+: figure classes, tables and stacked maths (tools/drill_figs.py) ── */
+  .fig svg   { display:block; width:100%; margin:0 auto; }
+  .fig .gr   { stroke:var(--text); stroke-opacity:.30; stroke-width:1; }
+  .fig .gr2  { stroke:var(--text); stroke-opacity:.13; stroke-width:1; }
+  .fig .ax   { stroke:var(--text); stroke-width:1.7; fill:none; }
+  .fig .axh  { fill:var(--text); stroke:none; }
+  .fig .ln1  { stroke:var(--motion); stroke-width:2.6; fill:none; stroke-linejoin:round; stroke-linecap:round; }
+  .fig .ln2  { stroke:var(--force);  stroke-width:2.4; fill:none; stroke-linejoin:round; stroke-linecap:round; }
+  .fig .ink  { stroke:var(--text);   stroke-width:1.9; fill:none; stroke-linejoin:round; stroke-linecap:round; }
+  .fig .thin { stroke-width:1.2; }
+  .fig .dash { stroke-dasharray:6 5; }
+  .fig .sh1  { fill:var(--motion); fill-opacity:.17; stroke:none; }
+  .fig .sh2  { fill:var(--force);  fill-opacity:.20; stroke:none; }
+  .fig .d0   { fill:var(--text);   stroke:none; }
+  .fig .d1   { fill:var(--motion); stroke:none; }
+  .fig .d2   { fill:var(--force);  stroke:none; }
+  .fig .hole { fill:var(--surface2); stroke:var(--motion); stroke-width:2.4; }
+  .fig svg text { paint-order:stroke; stroke:var(--surface2); stroke-width:3.6px; stroke-linejoin:round; }
+  .fig svg text.c1 { fill:var(--motion); }
+  .fig svg text.c2 { fill:var(--force); }
+  .fig svg text.b  { font-weight:600; }
+  .fig svg text.i  { font-style:italic; }
+  .ms .fig { margin:10px 0 8px; }
+
+  .dt-wrap { overflow-x:auto; margin:12px 0 6px; }
+  table.dt { border-collapse:collapse; margin:0 auto; font-size:14px; }
+  table.dt th, table.dt td { border:1px solid color-mix(in srgb, var(--text) 38%, transparent); padding:6px 14px; text-align:center; }
+  table.dt th { font-weight:600; color:var(--bright); background:var(--surface2); }
+  table.sl { border-collapse:collapse; margin:0 auto; font-family:'JetBrains Mono',monospace; font-size:15px; }
+  table.sl td { padding:2px 12px; }
+  table.sl td:first-child { border-right:2px solid var(--text); text-align:right; }
+  table.sl td:last-child { letter-spacing:.55em; }
+  .sl-key { text-align:center; font-size:13px; color:var(--text); margin-top:8px; }
+  .datalist { text-align:center; font-size:15.5px; letter-spacing:.02em; margin:10px 0 4px; color:var(--bright); }
+
+  .fr  { display:inline-flex; flex-direction:column; vertical-align:middle; text-align:center; line-height:1.18; font-size:.94em; margin:0 3px; }
+  .fr > span:first-child { border-bottom:1.5px solid currentColor; padding:0 4px 1px; }
+  .fr > span:last-child  { padding:1px 4px 0; }
+  .vec { display:inline-flex; flex-direction:column; vertical-align:middle; text-align:center; line-height:1.22; font-size:.95em;
+         padding:1px 8px; margin:0 3px; border-left:1.6px solid currentColor; border-right:1.6px solid currentColor; border-radius:10px / 50%; }
+  .rt  { border-top:1.4px solid currentColor; padding:0 2px; margin-left:-1px; }
+  sup  { font-size:.72em; line-height:0; vertical-align:.5em; }
+  sup.xp { font-size:.86em; vertical-align:.55em; }
+  .ov  { position:relative; display:inline-block; font-style:italic; line-height:1; padding-top:.34em; }
+  .ov::before { content:''; position:absolute; left:0; right:1px; top:.14em; border-top:1.4px solid currentColor; }
+  .ov::after  { content:''; position:absolute; right:0; top:.14em; width:.26em; height:.26em; border-top:1.4px solid currentColor;
+                border-right:1.4px solid currentColor; transform:translateY(-50%) rotate(45deg); }
+  .rd  { position:relative; display:inline-block; }
+  .rd::before { content:''; position:absolute; left:50%; top:.16em; border:.075em solid currentColor; border-radius:50%; transform:translateX(-50%); }
+  .nw  { white-space:nowrap; }
+  .vh  { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  .setdef { margin:8px 0 2px; line-height:1.9; }
+
+  @media (max-width:620px){
+    .page { padding:116px 12px 100px; }
+    /* the margins are too narrow for floating buttons here: let them scroll away with the top of the page */
+    .hub-home, .theme-toggle { position:absolute; top:66px; }
+    .exam-bar { gap:12px; padding:8px 12px; }
+    .exam-bar .timer { min-width:70px; font-size:17px; }
+    .exam-bar .mode-tag { display:none; }
+    .exam-bar .btn { padding:9px 13px; font-size:13px; white-space:nowrap; }
+    .front { padding:20px 16px; }
+    .q { padding:16px 14px; }
+    .fig { padding:10px 4px; }
+    table.dt { font-size:13px; }
+    table.dt th, table.dt td { padding:5px 8px; }
+  }
+  @media print {
+    /* Print is always black on white, whichever theme the page is in: reset the theme itself, not one element at a time. */
+    body, body[data-theme] { --text:#000; --bright:#000; --muted:#444; --bg:#fff; --surface:#fff; --surface2:#fff; --border:#999;
+      --motion:#1c4e9c; --force:#b03a2e; --energy:#7a5200; --power:#0d5a3a; --cyan:#0b5f52; }
+    *, body { transition:none !important; animation:none !important; }   /* or the page prints halfway through its colour fade */
+    .subj { color:#333 !important; background:none; }
+    .sec-head { break-inside:avoid; break-after:avoid; }
+    .front { padding:12px 14px; }
+    .fig .gr  { stroke:#777 !important; stroke-opacity:.6 !important; }
+    .fig .gr2 { stroke:#999 !important; stroke-opacity:.35 !important; }
+    .fig .ax, .fig .ink { stroke:#000 !important; }
+    .fig .axh, .fig .d0 { fill:#000 !important; }
+    .fig .ln1 { stroke:#1c4e9c !important; }
+    .fig .ln2 { stroke:#b03a2e !important; }
+    .fig .sh1 { fill:#1c4e9c !important; }
+    .fig .sh2 { fill:#b03a2e !important; }
+    .fig .d1  { fill:#1c4e9c !important; }
+    .fig .d2  { fill:#b03a2e !important; }
+    .fig .hole{ fill:#fff !important; stroke:#1c4e9c !important; }
+    .fig svg text { stroke:#fff !important; }
+    .fig svg text.c1, .fig svg text.c2 { fill:#000 !important; }
+    table.dt th { background:#eee !important; }
+    table.dt th, table.dt td { border-color:#555 !important; color:#000 !important; }
+    table.sl td:first-child { border-color:#000 !important; }
+    .datalist, .sl-key { color:#000 !important; }
+  }
+
+  /* ── DRAW / PLOT answer = upload a photo of your diagram ── */
+  .draw-row { margin-top:10px; }
+  .draw-note { font-size:12.5px; color:var(--muted); margin-bottom:8px; }
+  .draw-pick {
+    display:inline-flex; align-items:center; gap:8px; cursor:pointer;
+    border:1px dashed var(--motion); border-radius:9px; padding:10px 16px;
+    background:var(--surface2); color:var(--motion); font-size:13.5px; font-weight:500;
+    transition:background-color .2s, border-color .2s;
+  }
+  .draw-pick:hover { background:var(--surface); }
+  .draw-pick input { display:none; }
+  .draw-preview { margin-top:10px; display:none; }
+  .draw-preview.show { display:block; }
+  .draw-preview img {
+    max-width:100%; max-height:340px; border:1px solid var(--border);
+    border-radius:9px; display:block;
+  }
+  .draw-preview .draw-meta { font-size:11.5px; color:var(--muted); margin-top:5px; font-family:'JetBrains Mono',monospace; }
+  .draw-clear {
+    margin-top:7px; font-size:12px; color:var(--force); background:none;
+    border:none; cursor:pointer; text-decoration:underline; padding:0;
+  }
+  /* printable blank box for hand-drawing on a printed paper */
+  .draw-box { display:none; }
+
+  /* print-only ruled answer lines */
+  .print-lines { display:none; }
+
+  /* ── MARK SCHEME (revealed after submit) ── */
+  .ms {
+    display:none; margin-top:14px; border-radius:10px; overflow:hidden;
+    border:1px solid var(--power);
+  }
+  .ms.show { display:block; }
+  .ms-head {
+    background:#0f2018; color:var(--power);
+    font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.16em;
+    text-transform:uppercase; padding:8px 15px; display:flex; gap:10px; align-items:center;
+  }
+  body[data-theme="light"] .ms-head { background:#e7f6ee; }
+  .ms-head .self-note { margin-left:auto; color:var(--muted); letter-spacing:.04em; text-transform:none; font-size:11px; }
+  .ms-body { background:var(--surface2); padding:6px 6px; }
+  .ms-point {
+    display:flex; gap:11px; align-items:flex-start;
+    padding:9px 12px; border-radius:8px; cursor:pointer;
+    transition:background-color .15s;
+  }
+  .ms-point:hover { background:var(--surface); }
+  .ms-point input { margin-top:5px; accent-color:var(--power); width:16px; height:16px; flex-shrink:0; }
+  .ms-point .pt { flex:1; font-size:13.8px; color:var(--text); }
+  .ms-point .pm {
+    font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--power);
+    border:1px solid var(--power); border-radius:5px; padding:1px 7px; flex-shrink:0; white-space:nowrap;
+  }
+  .ms-point.auto { cursor:default; }
+  .ms-point.auto .lock {
+    font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:.1em;
+    color:var(--muted); margin-left:8px;
+  }
+  .ms-note {
+    padding:8px 14px; font-size:12.5px; color:var(--muted); border-top:1px dashed var(--border);
+  }
+  #questions.locked { opacity:.5; pointer-events:none; }
+  .ms-point.read { cursor:default; padding:9px 12px 9px 14px; }
+  .ms.solution .ms-head .self-note { display:none; }
+
+  /* graded-mode "submitted" message (shown instead of a score on teacher-marked papers) */
+  .submitted-msg { display:none; }
+  /* Frozen report: a finished drill reopens as its own marked report, never a blank. */
+  .frozen-bar { display:flex; flex-wrap:wrap; align-items:center; gap:10px;
+    margin:0 0 18px; padding:12px 16px; border-radius:12px; font-size:14px; line-height:1.6;
+    border:1px solid color-mix(in srgb, var(--power) 40%, var(--border));
+    background:color-mix(in srgb, var(--power) 10%, transparent); color:var(--text); }
+  .frozen-bar b { color:var(--bright); }
+  .frozen-bar .fb-score { margin-left:auto; font-family:'JetBrains Mono',monospace;
+    font-weight:700; font-size:15px; color:var(--power); white-space:nowrap; }
+  @media print { .frozen-bar { break-inside:avoid; } }
+
+  body.graded .submitted-msg { display:block; margin:4px 0 6px; color:var(--text); font-size:15px; line-height:1.7; }
+  body.graded .submitted-msg b { color:var(--bright); }
+
+  /* ── RESULTS ── */
+  .results { display:none; margin:30px 0 10px; }
+  .results.show { display:block; }
+  .result-card {
+    background:var(--surface); border:1px solid var(--border); border-radius:16px;
+    padding:30px 30px; text-align:center;
+  }
+  .score-big {
+    font-family:'Fraunces',serif; font-weight:800; line-height:1;
+    font-size:clamp(3rem,11vw,5rem); color:var(--bright);
+  }
+  .score-big .den { color:var(--muted); font-size:.5em; }
+  .score-pct { font-family:'JetBrains Mono',monospace; font-size:18px; color:var(--motion); margin-top:6px; }
+  .band {
+    display:inline-block; margin-top:16px; padding:7px 18px; border-radius:22px;
+    font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.08em;
+    border:1px solid var(--border); color:var(--bright); background:var(--surface2);
+  }
+  .result-meta { display:flex; justify-content:center; gap:30px; flex-wrap:wrap; margin-top:22px; }
+  .result-meta .rm .k {
+    font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:.14em;
+    text-transform:uppercase; color:var(--muted);
+  }
+  .result-meta .rm .v { font-size:18px; color:var(--bright); font-weight:600; }
+  .result-actions { margin-top:24px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+  .disclaimer { font-size:12px; color:var(--muted); margin-top:16px; max-width:520px; margin-left:auto; margin-right:auto; }
+
+  .eq-inline {
+    font-family:'JetBrains Mono',monospace; background:#0d1828; border:1px solid #22324a;
+    border-radius:5px; padding:1px 7px; font-size:13px; color:var(--motion); white-space:nowrap;
+  }
+  body[data-theme="light"] .eq-inline { background:#eef1f8; border-color:#d4dcec; }
+
+  sub { font-size:.74em; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, body { transition:none !important; animation:none !important; }
+    .btn:hover, .theme-toggle:hover { transform:none; }
+  }
+
+  /* ── PRINT: render as a clean blank exam paper ── */
+  @media print {
+    @page { margin:16mm; }
+    body { background:#fff; color:#000; font-size:12pt; }
+    body::before { display:none; }
+    #questions { opacity:1 !important; }
+    .theme-toggle, .hub-home, .exam-bar, .controls, .results, .front .controls,
+    .opt input, .ms, textarea.ans, input.num, .num-verdict { display:none !important; }
+    .page { max-width:none; padding:0; }
+    .front { border:none; padding:0; background:none; }
+    .q, .front { box-shadow:none; border:1px solid #999; break-inside:avoid; }
+    .q { background:#fff; }
+    .opt { background:#fff; border:1px solid #999; }
+    .opt::before { content:''; display:inline-block; width:13px; height:13px; border:1.4px solid #000; border-radius:50%; margin-top:3px; }
+    .print-lines { display:block; margin-top:8px; }
+    .print-lines .ln { border-bottom:1px dotted #444; height:26px; }
+    .ctx { background:#f4f4f4; border-left:3px solid #444; }
+    /* figures print in black & white; hide the upload UI, show a blank box to draw in */
+    .fig { background:#fff; border:1px solid #999; }
+    .fig svg { color:#000; }
+    .fig svg text { fill:#000; }
+    .draw-row, .draw-preview { display:none !important; }
+    .draw-box { display:block; border:1px solid #999; border-radius:6px; height:180px; margin-top:8px; }
+    h1 .a, h1 .b, h1 .c, .q-no, .marks, .chip { color:#000 !important; }
+  }
+</style>
+</head>
+<body data-theme="dark">
+<script>(function(){try{var t=localStorage.getItem('hub-theme');if(!t)t=(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark';document.body.setAttribute('data-theme',t);}catch(e){}})();</script>
+
+<a class="hub-home" href="index.html" title="Back to the hub" aria-label="Back to the hub">🏠</a>
+<button class="theme-toggle" id="themeToggle" aria-label="Switch between light and dark theme" title="Toggle light / dark">☀</button>
+
+<!-- sticky exam bar -->
+<div class="exam-bar" id="examBar">
+  <div class="timer"><span class="lbl">TIME LEFT</span><span id="timeLeft">15:00</span></div>
+  <div class="prog">Answered <b id="progDone">0</b> / <span id="progTot">0</span></div>
+  <span class="mode-tag" id="modeTag">TIMED</span>
+  <div class="spacer"></div>
+  <button class="btn primary" id="btnSubmit">Submit &amp; mark</button>
+</div>
+
+<div class="page">
+
+  <header class="header">
+    <span class="chip">Precision Drill · Mathematics only · 15 minutes</span>
+    <h1>Precision Drill 61<br><span class="a">Read it.</span> <span class="b">Turn it.</span> <span class="c">Finish it.</span></h1>
+    <p class="header-sub">Thirteen one-mark <b>Mathematics</b> questions from across <b>the whole syllabus</b>. <b>The content is deliberately low-difficulty.</b> What is being tested is the habit: read the demand exactly, turn the ratio the right way up, and take the last step.</p>
+  </header>
+
+  <!-- FRONT SHEET -->
+  <section class="front" id="front">
+    <h2>Before you begin</h2>
+    <div class="meta-grid">
+      <div class="meta-item"><div class="k">Time allowed</div><div class="v" id="metaTime">15 minutes</div></div>
+      <div class="meta-item"><div class="k">Total marks</div><div class="v" id="metaMarks">13 marks</div></div>
+      <div class="meta-item"><div class="k">Subject</div><div class="v">Mathematics only</div></div>
+      <div class="meta-item"><div class="k">Marking</div><div class="v">Fully automatic</div></div>
+    </div>
+    <ul class="instructions">
+      <li>Answer <b>all</b> 13 questions. Each is worth <b>1 mark</b>. <b>Q1 is multiple choice</b>; the other twelve each want a number typed into the box.</li>
+      <li>Every question is Mathematics, but <b>the topic keeps changing</b>: histograms, trigonometric equations, exponential decay, sequences, bounds, sets and quadratics. Read each one from scratch; that switch is part of the exercise.</li>
+      <li><b>Marking is automatic and all-or-nothing.</b> There is no method mark, so an answer that has the wrong sign, or stops one step short, scores zero.</li>
+      <li>Where a question prints an instruction (<i>“correct to the nearest gram”</i>, <i>“exactly two”</i>, <i>“fall by 60 g”</i>), that instruction <b>is</b> the question. <b>Rounding is marked:</b> round your answer as the question asks. A longer value does not score. If the question does not ask you to round the answer, type the full value.</li>
+      <li>Type <b>just the number</b>: the unit is printed beside the box. A fraction such as <i>3/8</i> is accepted as well as <i>0.375</i>.</li>
+      <li class="admin">In <b>Timed exam</b> mode a 15-minute countdown runs. The drill marks itself when you submit or when time runs out.</li>
+      <li>Fifteen minutes is more than you need. <b>Before you submit, read the last line of every question again</b> and check that your answer is the thing it asks for.</li>
+      <li>After marking, every question opens a worked answer. Except on Q2, it <b>names the slip</b> the question was built to catch. Read them even for the ones you got right.</li>
+    </ul>
+    <div class="controls">
+      <button class="btn primary" id="startTimed">▶ Start timed exam</button>
+      <button class="btn ghost" id="startPractice">Practice (no timer)</button>
+      <button class="btn ghost" id="printBtn">🖨 Print blank paper</button>
+      <span class="hint">Tip: use the ☀ / ☾ button (top-right) to switch between dark and light (paper) themes.</span>
+    </div>
+  </section>
+
+  <!-- questions render here -->
+  <div id="questions"></div>
+
+  <!-- RESULTS -->
+  <section class="results" id="results">
+    <h2 id="resultsTitle">Your result</h2>
+    <div class="result-card">
+      <p class="submitted-msg" id="submittedMsg">✅ <b>Paper submitted.</b> Your answers have been submitted.</p>
+      <div id="scoreWrap">
+        <div class="score-big"><span id="scoreNum">0</span><span class="den"> / <span id="scoreDen">13</span></span></div>
+        <div class="score-pct" id="scorePct">0%</div>
+        <div class="band" id="scoreBand">—</div>
+        <div class="result-meta">
+          <div class="rm"><div class="k">Auto-marked</div><div class="v" id="autoMarked">0</div></div>
+          <div class="rm" id="selfRow"><div class="k">Self-marked</div><div class="v" id="selfMarked">0</div></div>
+          <div class="rm"><div class="k">Time taken</div><div class="v" id="timeTaken">—</div></div>
+          <div class="rm"><div class="k">Submitted on</div><div class="v" id="submittedOn">—</div></div>
+        </div>
+      </div>
+      <div class="result-actions">
+        <button class="btn" id="downloadBtn">⬇ Download answers (for marking)</button>
+        <button class="btn ghost" id="reviewBtn">Review answers ↑</button>
+        <button class="btn ghost" id="retakeBtn">↺ Retake</button>
+        <button class="btn ghost" id="printBtn2">🖨 Print</button>
+      </div>
+      <p class="disclaimer">This drill is marked automatically. It is a short precision check, not a graded paper — the score counts traps caught, and says nothing about a grade.</p>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ===========================================================================
+   PRACTICE-PAPER ENGINE  — generic; drives everything from the PAPER object.
+   To build a new paper, edit PAPER only (and the header markup above).
+   Question kinds:
+     'mcq'    — options[], answer (0-based index). Auto-marked.
+     'parts'  — parts[]; each part is 'text' (self-marked) or 'numeric'
+                (final answer auto-checked; method points self-marked).
+   Each markable unit lists ms[] marking points: {p:'text', m:marks, auto?:bool}
+   =========================================================================== */
+const PAPER = {
+  duration: 15,
+  questions: [
+
+    { n:1, kind:'mcq', marks:1,
+      stem:"<span class=\"subj maths\">Histograms<\/span> The histogram shows how long some people waited for a bus. Which class has the greatest frequency, and what is that frequency?", fig:"<svg viewBox=\"0 0 440 300\" style=\"max-width:440px\" role=\"img\" aria-label=\"Histogram of waiting time in minutes with frequency densities 3 for 0 to 5, 5 for 5 to 10, 1.5 for 10 to 30 and 2.5 for 30 to 40\"><line x1=\"62\" y1=\"250\" x2=\"62\" y2=\"16\" class=\"gr\"/><line x1=\"107\" y1=\"250\" x2=\"107\" y2=\"16\" class=\"gr\"/><line x1=\"152\" y1=\"250\" x2=\"152\" y2=\"16\" class=\"gr\"/><line x1=\"197\" y1=\"250\" x2=\"197\" y2=\"16\" class=\"gr\"/><line x1=\"242\" y1=\"250\" x2=\"242\" y2=\"16\" class=\"gr\"/><line x1=\"287\" y1=\"250\" x2=\"287\" y2=\"16\" class=\"gr\"/><line x1=\"332\" y1=\"250\" x2=\"332\" y2=\"16\" class=\"gr\"/><line x1=\"377\" y1=\"250\" x2=\"377\" y2=\"16\" class=\"gr\"/><line x1=\"422\" y1=\"250\" x2=\"422\" y2=\"16\" class=\"gr\"/><line x1=\"62\" y1=\"250\" x2=\"422\" y2=\"250\" class=\"gr\"/><line x1=\"62\" y1=\"228.73\" x2=\"422\" y2=\"228.73\" class=\"gr\"/><line x1=\"62\" y1=\"207.45\" x2=\"422\" y2=\"207.45\" class=\"gr\"/><line x1=\"62\" y1=\"186.18\" x2=\"422\" y2=\"186.18\" class=\"gr\"/><line x1=\"62\" y1=\"164.91\" x2=\"422\" y2=\"164.91\" class=\"gr\"/><line x1=\"62\" y1=\"143.64\" x2=\"422\" y2=\"143.64\" class=\"gr\"/><line x1=\"62\" y1=\"122.36\" x2=\"422\" y2=\"122.36\" class=\"gr\"/><line x1=\"62\" y1=\"101.09\" x2=\"422\" y2=\"101.09\" class=\"gr\"/><line x1=\"62\" y1=\"79.82\" x2=\"422\" y2=\"79.82\" class=\"gr\"/><line x1=\"62\" y1=\"58.55\" x2=\"422\" y2=\"58.55\" class=\"gr\"/><line x1=\"62\" y1=\"37.27\" x2=\"422\" y2=\"37.27\" class=\"gr\"/><line x1=\"62\" y1=\"16\" x2=\"422\" y2=\"16\" class=\"gr\"/><line x1=\"62\" y1=\"250\" x2=\"422\" y2=\"250\" class=\"ax\"/><line x1=\"62\" y1=\"250\" x2=\"62\" y2=\"16\" class=\"ax\"/><path d=\"M62 250 L62 122.36 L107 122.36 L107 250 Z\" class=\"sh1\"/><path d=\"M62 250 L62 122.36 L107 122.36 L107 250 Z\" class=\"ln1\"/><path d=\"M107 250 L107 37.27 L152 37.27 L152 250 Z\" class=\"sh1\"/><path d=\"M107 250 L107 37.27 L152 37.27 L152 250 Z\" class=\"ln1\"/><path d=\"M152 250 L152 186.18 L332 186.18 L332 250 Z\" class=\"sh1\"/><path d=\"M152 250 L152 186.18 L332 186.18 L332 250 Z\" class=\"ln1\"/><path d=\"M332 250 L332 143.64 L422 143.64 L422 250 Z\" class=\"sh1\"/><path d=\"M332 250 L332 143.64 L422 143.64 L422 250 Z\" class=\"ln1\"/><text x=\"62\" y=\"268\" font-size=\"13\" text-anchor=\"middle\">0<\/text><text x=\"107\" y=\"268\" font-size=\"13\" text-anchor=\"middle\">5<\/text><text x=\"152\" y=\"268\" font-size=\"13\" text-anchor=\"middle\">10<\/text><text x=\"197\" y=\"268\" font-size=\"13\" text-anchor=\"middle\">15<\/text><text x=\"242\" y=\"268\" font-size=\"13\" text-anchor=\"middle\">20<\/text><text x=\"287\" y=\"268\" font-size=\"13\" text-anchor=\"middle\">25<\/text><text x=\"332\" y=\"268\" font-size=\"13\" text-anchor=\"middle\">30<\/text><text x=\"377\" y=\"268\" font-size=\"13\" text-anchor=\"middle\">35<\/text><text x=\"422\" y=\"268\" font-size=\"13\" text-anchor=\"middle\">40<\/text><text x=\"54\" y=\"254.6\" font-size=\"13\" text-anchor=\"end\">0<\/text><text x=\"54\" y=\"233.33\" font-size=\"13\" text-anchor=\"end\">0.5<\/text><text x=\"54\" y=\"212.05\" font-size=\"13\" text-anchor=\"end\">1<\/text><text x=\"54\" y=\"190.78\" font-size=\"13\" text-anchor=\"end\">1.5<\/text><text x=\"54\" y=\"169.51\" font-size=\"13\" text-anchor=\"end\">2<\/text><text x=\"54\" y=\"148.24\" font-size=\"13\" text-anchor=\"end\">2.5<\/text><text x=\"54\" y=\"126.96\" font-size=\"13\" text-anchor=\"end\">3<\/text><text x=\"54\" y=\"105.69\" font-size=\"13\" text-anchor=\"end\">3.5<\/text><text x=\"54\" y=\"84.42\" font-size=\"13\" text-anchor=\"end\">4<\/text><text x=\"54\" y=\"63.15\" font-size=\"13\" text-anchor=\"end\">4.5<\/text><text x=\"54\" y=\"41.87\" font-size=\"13\" text-anchor=\"end\">5<\/text><text x=\"54\" y=\"20.6\" font-size=\"13\" text-anchor=\"end\">5.5<\/text><text x=\"242\" y=\"292\" font-size=\"13.5\" text-anchor=\"middle\">Waiting time (<tspan font-style=\"italic\">t<\/tspan> minutes)<\/text><text x=\"16\" y=\"133\" font-size=\"13.5\" text-anchor=\"middle\" transform=\"rotate(-90 16 133)\">Frequency density<\/text><\/svg>",
+      options:[
+        "5 &lt; <i>t<\/i> ≤ 10, with frequency 5",
+        "5 &lt; <i>t<\/i> ≤ 10, with frequency 25",
+        "10 &lt; <i>t<\/i> ≤ 30, with frequency 30",
+        "10 &lt; <i>t<\/i> ≤ 30, with frequency 1.5"
+      ],
+      answer:2,
+      ms:[{p:"<b>C.<\/b> Frequency is the <b>area<\/b> of a bar. In order, the areas are 3 × 5 = 15, 5 × 5 = 25, 1.5 × 20 = 30 and 2.5 × 10 = 25, so 10 &lt; <i>t<\/i> ≤ 30 has the greatest frequency, although its bar is the lowest.<br> <span class=\"trap\">The trap:<\/span> A and B choose the tallest bar. B has worked out its frequency correctly, but 25 is not the greatest. D has the right class and then gives the height instead of the frequency.", m:1, auto:true}] },
+
+    { n:2, kind:'parts',
+      stem:"<span class=\"subj maths\">Number<\/span> 2<sup>5<\/sup> + 3<sup>2<\/sup>",
+      parts:[
+        { label:'', kind:'numeric', marks:1, ans:41, tol:0, unit:"",
+          prompt:"Work out the value.",
+          ms:[{p:"32 + 9 = <b>41<\/b>.<br> <span class=\"trap\">Baseline question:<\/span> there is no trap in this one.", m:1, auto:true}] }
+      ]},
+
+    { n:3, kind:'parts',
+      stem:"<span class=\"subj maths\">Statistics<\/span> The masses of six eggs, in grams, are<div class=\"datalist\">57 &nbsp; 62 &nbsp; 54 &nbsp; 66 &nbsp; 59 &nbsp; 61<\/div>",
+      parts:[
+        { label:'', kind:'numeric', marks:1, ans:60, tol:0, unit:"g",
+          prompt:"Calculate the mean mass, correct to the <b>nearest gram<\/b>.",
+          ms:[{p:"359 ÷ 6 = 59.83…, which is <b>60 g<\/b> to the nearest gram.<br> <span class=\"trap\">The trap:<\/span> 59.8 is correct but not rounded as asked, and 59 is cut off instead of rounded.<br> A round number like 60 can look unfinished. Here it is exactly what was asked for.", m:1, auto:true}] }
+      ]},
+
+    { n:4, kind:'parts',
+      stem:"<span class=\"subj maths\">Trigonometric equations<\/span> Solve 2 cos <i>x<\/i> + 1 = 0 for 0° ≤ <i>x<\/i> ≤ 360°.",
+      parts:[
+        { label:'', kind:'numeric', marks:1, ans:240, tol:0, unit:"°",
+          prompt:"Write down the <b>larger<\/b> solution.",
+          ms:[{p:"2 cos <i>x<\/i> = −1, so cos <i>x<\/i> = −0.5 and cos<sup>−1<\/sup>(−0.5) = 120°. The cosine curve is symmetrical about 180°, so the other solution is 360 − 120 = <b>240°<\/b>.<div class=\"fig\"><svg viewBox=\"0 0 440 230\" style=\"max-width:440px\" role=\"img\" aria-label=\"The graph of y = cos x with the line y = minus 0.5, meeting at 120 and 240 degrees\"><line x1=\"44\" y1=\"202\" x2=\"44\" y2=\"16\" class=\"gr\"/><line x1=\"75.5\" y1=\"202\" x2=\"75.5\" y2=\"16\" class=\"gr2\"/><line x1=\"107\" y1=\"202\" x2=\"107\" y2=\"16\" class=\"gr2\"/><line x1=\"138.5\" y1=\"202\" x2=\"138.5\" y2=\"16\" class=\"gr\"/><line x1=\"170\" y1=\"202\" x2=\"170\" y2=\"16\" class=\"gr2\"/><line x1=\"201.5\" y1=\"202\" x2=\"201.5\" y2=\"16\" class=\"gr2\"/><line x1=\"233\" y1=\"202\" x2=\"233\" y2=\"16\" class=\"gr\"/><line x1=\"264.5\" y1=\"202\" x2=\"264.5\" y2=\"16\" class=\"gr2\"/><line x1=\"296\" y1=\"202\" x2=\"296\" y2=\"16\" class=\"gr2\"/><line x1=\"327.5\" y1=\"202\" x2=\"327.5\" y2=\"16\" class=\"gr\"/><line x1=\"359\" y1=\"202\" x2=\"359\" y2=\"16\" class=\"gr2\"/><line x1=\"390.5\" y1=\"202\" x2=\"390.5\" y2=\"16\" class=\"gr2\"/><line x1=\"422\" y1=\"202\" x2=\"422\" y2=\"16\" class=\"gr\"/><line x1=\"44\" y1=\"183.4\" x2=\"422\" y2=\"183.4\" class=\"gr\"/><line x1=\"44\" y1=\"109\" x2=\"422\" y2=\"109\" class=\"gr\"/><line x1=\"44\" y1=\"34.6\" x2=\"422\" y2=\"34.6\" class=\"gr\"/><line x1=\"44\" y1=\"202\" x2=\"422\" y2=\"202\" class=\"ax\"/><line x1=\"44\" y1=\"202\" x2=\"44\" y2=\"16\" class=\"ax\"/><line x1=\"44\" y1=\"109\" x2=\"422\" y2=\"109\" class=\"ax\"/><path d=\"M44 34.6 L46.36 34.66 L48.73 34.83 L51.09 35.12 L53.45 35.52 L55.81 36.03 L58.17 36.66 L60.54 37.39 L62.9 38.24 L65.26 39.2 L67.62 40.26 L69.99 41.43 L72.35 42.71 L74.71 44.09 L77.07 45.56 L79.44 47.14 L81.8 48.81 L84.16 50.57 L86.53 52.43 L88.89 54.37 L91.25 56.39 L93.61 58.5 L95.97 60.68 L98.34 62.94 L100.7 65.27 L103.06 67.67 L105.43 70.13 L107.79 72.65 L110.15 75.22 L112.51 77.85 L114.88 80.53 L117.24 83.25 L119.6 86.01 L121.96 88.8 L124.33 91.63 L126.69 94.49 L129.05 97.36 L131.41 100.26 L133.77 103.16 L136.14 106.08 L138.5 109 L140.86 111.92 L143.23 114.84 L145.59 117.74 L147.95 120.64 L150.31 123.51 L152.68 126.37 L155.04 129.2 L157.4 131.99 L159.76 134.75 L162.12 137.47 L164.49 140.15 L166.85 142.78 L169.21 145.35 L171.57 147.87 L173.94 150.33 L176.3 152.73 L178.66 155.06 L181.03 157.32 L183.39 159.5 L185.75 161.61 L188.11 163.63 L190.47 165.57 L192.84 167.43 L195.2 169.19 L197.56 170.86 L199.92 172.44 L202.29 173.91 L204.65 175.29 L207.01 176.57 L209.38 177.74 L211.74 178.8 L214.1 179.76 L216.46 180.61 L218.83 181.34 L221.19 181.97 L223.55 182.48 L225.91 182.88 L228.28 183.17 L230.64 183.34 L233 183.4 L235.36 183.34 L237.72 183.17 L240.09 182.88 L242.45 182.48 L244.81 181.97 L247.17 181.34 L249.54 180.61 L251.9 179.76 L254.26 178.8 L256.62 177.74 L258.99 176.57 L261.35 175.29 L263.71 173.91 L266.08 172.44 L268.44 170.86 L270.8 169.19 L273.16 167.43 L275.52 165.57 L277.89 163.63 L280.25 161.61 L282.61 159.5 L284.98 157.32 L287.34 155.06 L289.7 152.73 L292.06 150.33 L294.42 147.87 L296.79 145.35 L299.15 142.78 L301.51 140.15 L303.88 137.47 L306.24 134.75 L308.6 131.99 L310.96 129.2 L313.32 126.37 L315.69 123.51 L318.05 120.64 L320.41 117.74 L322.78 114.84 L325.14 111.92 L327.5 109 L329.86 106.08 L332.22 103.16 L334.59 100.26 L336.95 97.36 L339.31 94.49 L341.68 91.63 L344.04 88.8 L346.4 86.01 L348.76 83.25 L351.12 80.53 L353.49 77.85 L355.85 75.22 L358.21 72.65 L360.57 70.13 L362.94 67.67 L365.3 65.27 L367.66 62.94 L370.03 60.68 L372.39 58.5 L374.75 56.39 L377.11 54.37 L379.47 52.43 L381.84 50.57 L384.2 48.81 L386.56 47.14 L388.93 45.56 L391.29 44.09 L393.65 42.71 L396.01 41.43 L398.38 40.26 L400.74 39.2 L403.1 38.24 L405.46 37.39 L407.82 36.66 L410.19 36.03 L412.55 35.52 L414.91 35.12 L417.28 34.83 L419.64 34.66 L422 34.6\" class=\"ln1\"/><line x1=\"44\" y1=\"146.2\" x2=\"422\" y2=\"146.2\" class=\"ln2 dash\"/><circle cx=\"170\" cy=\"146.2\" r=\"4.2\" class=\"d2\"/><circle cx=\"296\" cy=\"146.2\" r=\"4.2\" class=\"d2\"/><text x=\"44\" y=\"220\" font-size=\"13\" text-anchor=\"middle\">0°<\/text><text x=\"138.5\" y=\"220\" font-size=\"13\" text-anchor=\"middle\">90°<\/text><text x=\"233\" y=\"220\" font-size=\"13\" text-anchor=\"middle\">180°<\/text><text x=\"327.5\" y=\"220\" font-size=\"13\" text-anchor=\"middle\">270°<\/text><text x=\"422\" y=\"220\" font-size=\"13\" text-anchor=\"middle\">360°<\/text><text x=\"36\" y=\"188\" font-size=\"13\" text-anchor=\"end\">−1<\/text><text x=\"36\" y=\"113.6\" font-size=\"13\" text-anchor=\"end\">0<\/text><text x=\"36\" y=\"39.2\" font-size=\"13\" text-anchor=\"end\">1<\/text><text x=\"161\" y=\"165.2\" font-size=\"13.5\" text-anchor=\"end\" class=\"c2 b\">120°<\/text><text x=\"305\" y=\"165.2\" font-size=\"13.5\" text-anchor=\"start\" class=\"c2 b\">240°<\/text><\/svg><\/div><span class=\"trap\">The trap:<\/span> losing the minus sign gives 60° and 300°. Cosine is negative between 90° and 270°, so both answers must lie there.", m:1, auto:true}] }
+      ]},
+
+    { n:5, kind:'parts',
+      stem:"<span class=\"subj maths\">Graphs of functions<\/span> The graph shows the mass of a substance as it decays. At the start the mass is 80 g.", fig:"<svg viewBox=\"0 0 440 320\" style=\"max-width:440px\" role=\"img\" aria-label=\"Graph of mass in grams against time in hours, an exponential decay curve starting at 80 grams\"><line x1=\"62\" y1=\"270\" x2=\"62\" y2=\"16\" class=\"gr\"/><line x1=\"92\" y1=\"270\" x2=\"92\" y2=\"16\" class=\"gr\"/><line x1=\"122\" y1=\"270\" x2=\"122\" y2=\"16\" class=\"gr\"/><line x1=\"152\" y1=\"270\" x2=\"152\" y2=\"16\" class=\"gr\"/><line x1=\"182\" y1=\"270\" x2=\"182\" y2=\"16\" class=\"gr\"/><line x1=\"212\" y1=\"270\" x2=\"212\" y2=\"16\" class=\"gr\"/><line x1=\"242\" y1=\"270\" x2=\"242\" y2=\"16\" class=\"gr\"/><line x1=\"272\" y1=\"270\" x2=\"272\" y2=\"16\" class=\"gr\"/><line x1=\"302\" y1=\"270\" x2=\"302\" y2=\"16\" class=\"gr\"/><line x1=\"332\" y1=\"270\" x2=\"332\" y2=\"16\" class=\"gr\"/><line x1=\"362\" y1=\"270\" x2=\"362\" y2=\"16\" class=\"gr\"/><line x1=\"392\" y1=\"270\" x2=\"392\" y2=\"16\" class=\"gr\"/><line x1=\"422\" y1=\"270\" x2=\"422\" y2=\"16\" class=\"gr\"/><line x1=\"62\" y1=\"270\" x2=\"422\" y2=\"270\" class=\"gr\"/><line x1=\"62\" y1=\"263.65\" x2=\"422\" y2=\"263.65\" class=\"gr2\"/><line x1=\"62\" y1=\"257.3\" x2=\"422\" y2=\"257.3\" class=\"gr2\"/><line x1=\"62\" y1=\"250.95\" x2=\"422\" y2=\"250.95\" class=\"gr2\"/><line x1=\"62\" y1=\"244.6\" x2=\"422\" y2=\"244.6\" class=\"gr2\"/><line x1=\"62\" y1=\"238.25\" x2=\"422\" y2=\"238.25\" class=\"gr\"/><line x1=\"62\" y1=\"231.9\" x2=\"422\" y2=\"231.9\" class=\"gr2\"/><line x1=\"62\" y1=\"225.55\" x2=\"422\" y2=\"225.55\" class=\"gr2\"/><line x1=\"62\" y1=\"219.2\" x2=\"422\" y2=\"219.2\" class=\"gr2\"/><line x1=\"62\" y1=\"212.85\" x2=\"422\" y2=\"212.85\" class=\"gr2\"/><line x1=\"62\" y1=\"206.5\" x2=\"422\" y2=\"206.5\" class=\"gr\"/><line x1=\"62\" y1=\"200.15\" x2=\"422\" y2=\"200.15\" class=\"gr2\"/><line x1=\"62\" y1=\"193.8\" x2=\"422\" y2=\"193.8\" class=\"gr2\"/><line x1=\"62\" y1=\"187.45\" x2=\"422\" y2=\"187.45\" class=\"gr2\"/><line x1=\"62\" y1=\"181.1\" x2=\"422\" y2=\"181.1\" class=\"gr2\"/><line x1=\"62\" y1=\"174.75\" x2=\"422\" y2=\"174.75\" class=\"gr\"/><line x1=\"62\" y1=\"168.4\" x2=\"422\" y2=\"168.4\" class=\"gr2\"/><line x1=\"62\" y1=\"162.05\" x2=\"422\" y2=\"162.05\" class=\"gr2\"/><line x1=\"62\" y1=\"155.7\" x2=\"422\" y2=\"155.7\" class=\"gr2\"/><line x1=\"62\" y1=\"149.35\" x2=\"422\" y2=\"149.35\" class=\"gr2\"/><line x1=\"62\" y1=\"143\" x2=\"422\" y2=\"143\" class=\"gr\"/><line x1=\"62\" y1=\"136.65\" x2=\"422\" y2=\"136.65\" class=\"gr2\"/><line x1=\"62\" y1=\"130.3\" x2=\"422\" y2=\"130.3\" class=\"gr2\"/><line x1=\"62\" y1=\"123.95\" x2=\"422\" y2=\"123.95\" class=\"gr2\"/><line x1=\"62\" y1=\"117.6\" x2=\"422\" y2=\"117.6\" class=\"gr2\"/><line x1=\"62\" y1=\"111.25\" x2=\"422\" y2=\"111.25\" class=\"gr\"/><line x1=\"62\" y1=\"104.9\" x2=\"422\" y2=\"104.9\" class=\"gr2\"/><line x1=\"62\" y1=\"98.55\" x2=\"422\" y2=\"98.55\" class=\"gr2\"/><line x1=\"62\" y1=\"92.2\" x2=\"422\" y2=\"92.2\" class=\"gr2\"/><line x1=\"62\" y1=\"85.85\" x2=\"422\" y2=\"85.85\" class=\"gr2\"/><line x1=\"62\" y1=\"79.5\" x2=\"422\" y2=\"79.5\" class=\"gr\"/><line x1=\"62\" y1=\"73.15\" x2=\"422\" y2=\"73.15\" class=\"gr2\"/><line x1=\"62\" y1=\"66.8\" x2=\"422\" y2=\"66.8\" class=\"gr2\"/><line x1=\"62\" y1=\"60.45\" x2=\"422\" y2=\"60.45\" class=\"gr2\"/><line x1=\"62\" y1=\"54.1\" x2=\"422\" y2=\"54.1\" class=\"gr2\"/><line x1=\"62\" y1=\"47.75\" x2=\"422\" y2=\"47.75\" class=\"gr\"/><line x1=\"62\" y1=\"41.4\" x2=\"422\" y2=\"41.4\" class=\"gr2\"/><line x1=\"62\" y1=\"35.05\" x2=\"422\" y2=\"35.05\" class=\"gr2\"/><line x1=\"62\" y1=\"28.7\" x2=\"422\" y2=\"28.7\" class=\"gr2\"/><line x1=\"62\" y1=\"22.35\" x2=\"422\" y2=\"22.35\" class=\"gr2\"/><line x1=\"62\" y1=\"16\" x2=\"422\" y2=\"16\" class=\"gr\"/><line x1=\"62\" y1=\"270\" x2=\"422\" y2=\"270\" class=\"ax\"/><line x1=\"62\" y1=\"270\" x2=\"62\" y2=\"16\" class=\"ax\"/><path d=\"M62 16 L64.25 20.36 L66.5 24.65 L68.75 28.87 L71 33.01 L73.25 37.08 L75.5 41.08 L77.75 45.02 L80 48.88 L82.25 52.68 L84.5 56.41 L86.75 60.08 L89 63.69 L91.25 67.23 L93.5 70.72 L95.75 74.14 L98 77.5 L100.25 80.81 L102.5 84.06 L104.75 87.26 L107 90.39 L109.25 93.48 L111.5 96.51 L113.75 99.49 L116 102.42 L118.25 105.3 L120.5 108.13 L122.75 110.91 L125 113.64 L127.25 116.33 L129.5 118.97 L131.75 121.57 L134 124.12 L136.25 126.62 L138.5 129.08 L140.75 131.51 L143 133.88 L145.25 136.22 L147.5 138.52 L149.75 140.78 L152 143 L154.25 145.18 L156.5 147.33 L158.75 149.43 L161 151.5 L163.25 153.54 L165.5 155.54 L167.75 157.51 L170 159.44 L172.25 161.34 L174.5 163.21 L176.75 165.04 L179 166.84 L181.25 168.62 L183.5 170.36 L185.75 172.07 L188 173.75 L190.25 175.41 L192.5 177.03 L194.75 178.63 L197 180.2 L199.25 181.74 L201.5 183.26 L203.75 184.75 L206 186.21 L208.25 187.65 L210.5 189.07 L212.75 190.46 L215 191.82 L217.25 193.17 L219.5 194.49 L221.75 195.78 L224 197.06 L226.25 198.31 L228.5 199.54 L230.75 200.75 L233 201.94 L235.25 203.11 L237.5 204.26 L239.75 205.39 L242 206.5 L244.25 207.59 L246.5 208.66 L248.75 209.72 L251 210.75 L253.25 211.77 L255.5 212.77 L257.75 213.75 L260 214.72 L262.25 215.67 L264.5 216.6 L266.75 217.52 L269 218.42 L271.25 219.31 L273.5 220.18 L275.75 221.03 L278 221.88 L280.25 222.7 L282.5 223.52 L284.75 224.31 L287 225.1 L289.25 225.87 L291.5 226.63 L293.75 227.37 L296 228.11 L298.25 228.83 L300.5 229.53 L302.75 230.23 L305 230.91 L307.25 231.58 L309.5 232.24 L311.75 232.89 L314 233.53 L316.25 234.16 L318.5 234.77 L320.75 235.38 L323 235.97 L325.25 236.56 L327.5 237.13 L329.75 237.7 L332 238.25 L334.25 238.8 L336.5 239.33 L338.75 239.86 L341 240.38 L343.25 240.89 L345.5 241.39 L347.75 241.88 L350 242.36 L352.25 242.83 L354.5 243.3 L356.75 243.76 L359 244.21 L361.25 244.65 L363.5 245.09 L365.75 245.52 L368 245.94 L370.25 246.35 L372.5 246.76 L374.75 247.16 L377 247.55 L379.25 247.94 L381.5 248.31 L383.75 248.69 L386 249.05 L388.25 249.41 L390.5 249.77 L392.75 250.11 L395 250.46 L397.25 250.79 L399.5 251.12 L401.75 251.45 L404 251.76 L406.25 252.08 L408.5 252.39 L410.75 252.69 L413 252.99 L415.25 253.28 L417.5 253.57 L419.75 253.85 L422 254.12\" class=\"ln1\"/><text x=\"62\" y=\"288\" font-size=\"13\" text-anchor=\"middle\">0<\/text><text x=\"92\" y=\"288\" font-size=\"13\" text-anchor=\"middle\">1<\/text><text x=\"122\" y=\"288\" font-size=\"13\" text-anchor=\"middle\">2<\/text><text x=\"152\" y=\"288\" font-size=\"13\" text-anchor=\"middle\">3<\/text><text x=\"182\" y=\"288\" font-size=\"13\" text-anchor=\"middle\">4<\/text><text x=\"212\" y=\"288\" font-size=\"13\" text-anchor=\"middle\">5<\/text><text x=\"242\" y=\"288\" font-size=\"13\" text-anchor=\"middle\">6<\/text><text x=\"272\" y=\"288\" font-size=\"13\" text-anchor=\"middle\">7<\/text><text x=\"302\" y=\"288\" font-size=\"13\" text-anchor=\"middle\">8<\/text><text x=\"332\" y=\"288\" font-size=\"13\" text-anchor=\"middle\">9<\/text><text x=\"362\" y=\"288\" font-size=\"13\" text-anchor=\"middle\">10<\/text><text x=\"392\" y=\"288\" font-size=\"13\" text-anchor=\"middle\">11<\/text><text x=\"422\" y=\"288\" font-size=\"13\" text-anchor=\"middle\">12<\/text><text x=\"54\" y=\"274.6\" font-size=\"13\" text-anchor=\"end\">0<\/text><text x=\"54\" y=\"242.85\" font-size=\"13\" text-anchor=\"end\">10<\/text><text x=\"54\" y=\"211.1\" font-size=\"13\" text-anchor=\"end\">20<\/text><text x=\"54\" y=\"179.35\" font-size=\"13\" text-anchor=\"end\">30<\/text><text x=\"54\" y=\"147.6\" font-size=\"13\" text-anchor=\"end\">40<\/text><text x=\"54\" y=\"115.85\" font-size=\"13\" text-anchor=\"end\">50<\/text><text x=\"54\" y=\"84.1\" font-size=\"13\" text-anchor=\"end\">60<\/text><text x=\"54\" y=\"52.35\" font-size=\"13\" text-anchor=\"end\">70<\/text><text x=\"54\" y=\"20.6\" font-size=\"13\" text-anchor=\"end\">80<\/text><text x=\"242\" y=\"312\" font-size=\"13.5\" text-anchor=\"middle\">Time (hours)<\/text><text x=\"16\" y=\"143\" font-size=\"13.5\" text-anchor=\"middle\" transform=\"rotate(-90 16 143)\">Mass (g)<\/text><\/svg>",
+      parts:[
+        { label:'', kind:'numeric', marks:1, ans:6, tol:0.2, unit:"hours",
+          prompt:"Use the graph to find how many hours it takes for the mass to fall <b>by<\/b> 60 g.",
+          ms:[{p:"Falling <b>by<\/b> 60 g takes the mass from 80 g to 80 − 60 = 20 g. Reading across from 20 g and down gives <b>6 hours<\/b>.<br> <span class=\"trap\">The trap:<\/span> reading across from 60 g gives about 1.2 hours, the time to fall <b>to<\/b> 60 g. One short word changes the question.", m:1, auto:true}] }
+      ]},
+
+    { n:6, kind:'parts',
+      stem:"<span class=\"subj maths\">Transformations<\/span> <i>P<\/i> is the point (4, 3). <i>P<\/i> is rotated through 180° about the point <i>C<\/i>(1, 2).", fig:"<svg viewBox=\"0 0 410 276.18\" style=\"max-width:410px\" role=\"img\" aria-label=\"A coordinate grid with the point P at 4, 3 and the point C at 1, 2\"><line x1=\"16\" y1=\"260.18\" x2=\"16\" y2=\"26\" class=\"gr\"/><line x1=\"49.45\" y1=\"260.18\" x2=\"49.45\" y2=\"26\" class=\"gr\"/><line x1=\"82.91\" y1=\"260.18\" x2=\"82.91\" y2=\"26\" class=\"gr\"/><line x1=\"116.36\" y1=\"260.18\" x2=\"116.36\" y2=\"26\" class=\"gr\"/><line x1=\"149.82\" y1=\"260.18\" x2=\"149.82\" y2=\"26\" class=\"gr\"/><line x1=\"183.27\" y1=\"260.18\" x2=\"183.27\" y2=\"26\" class=\"gr\"/><line x1=\"216.73\" y1=\"260.18\" x2=\"216.73\" y2=\"26\" class=\"gr\"/><line x1=\"250.18\" y1=\"260.18\" x2=\"250.18\" y2=\"26\" class=\"gr\"/><line x1=\"283.64\" y1=\"260.18\" x2=\"283.64\" y2=\"26\" class=\"gr\"/><line x1=\"317.09\" y1=\"260.18\" x2=\"317.09\" y2=\"26\" class=\"gr\"/><line x1=\"350.55\" y1=\"260.18\" x2=\"350.55\" y2=\"26\" class=\"gr\"/><line x1=\"384\" y1=\"260.18\" x2=\"384\" y2=\"26\" class=\"gr\"/><line x1=\"16\" y1=\"260.18\" x2=\"384\" y2=\"260.18\" class=\"gr\"/><line x1=\"16\" y1=\"226.73\" x2=\"384\" y2=\"226.73\" class=\"gr\"/><line x1=\"16\" y1=\"193.27\" x2=\"384\" y2=\"193.27\" class=\"gr\"/><line x1=\"16\" y1=\"159.82\" x2=\"384\" y2=\"159.82\" class=\"gr\"/><line x1=\"16\" y1=\"126.36\" x2=\"384\" y2=\"126.36\" class=\"gr\"/><line x1=\"16\" y1=\"92.91\" x2=\"384\" y2=\"92.91\" class=\"gr\"/><line x1=\"16\" y1=\"59.45\" x2=\"384\" y2=\"59.45\" class=\"gr\"/><line x1=\"16\" y1=\"26\" x2=\"384\" y2=\"26\" class=\"gr\"/><line x1=\"16\" y1=\"193.27\" x2=\"396\" y2=\"193.27\" class=\"ax\"/><path d=\"M399 193.27 L390.84 197.08 L390.84 189.47 Z\" class=\"axh\"/><line x1=\"183.27\" y1=\"260.18\" x2=\"183.27\" y2=\"14\" class=\"ax\"/><path d=\"M183.27 11 L187.08 19.16 L179.47 19.16 Z\" class=\"axh\"/><circle cx=\"317.09\" cy=\"92.91\" r=\"4.2\" class=\"d0\"/><circle cx=\"216.73\" cy=\"126.36\" r=\"4.2\" class=\"d2\"/><text x=\"399\" y=\"184.27\" font-size=\"14.5\" text-anchor=\"middle\" class=\"i\">x<\/text><text x=\"196.27\" y=\"18\" font-size=\"14.5\" text-anchor=\"middle\" class=\"i\">y<\/text><text x=\"16\" y=\"208.27\" font-size=\"12\" text-anchor=\"middle\">−5<\/text><text x=\"49.45\" y=\"208.27\" font-size=\"12\" text-anchor=\"middle\">−4<\/text><text x=\"82.91\" y=\"208.27\" font-size=\"12\" text-anchor=\"middle\">−3<\/text><text x=\"116.36\" y=\"208.27\" font-size=\"12\" text-anchor=\"middle\">−2<\/text><text x=\"149.82\" y=\"208.27\" font-size=\"12\" text-anchor=\"middle\">−1<\/text><text x=\"216.73\" y=\"208.27\" font-size=\"12\" text-anchor=\"middle\">1<\/text><text x=\"250.18\" y=\"208.27\" font-size=\"12\" text-anchor=\"middle\">2<\/text><text x=\"283.64\" y=\"208.27\" font-size=\"12\" text-anchor=\"middle\">3<\/text><text x=\"317.09\" y=\"208.27\" font-size=\"12\" text-anchor=\"middle\">4<\/text><text x=\"350.55\" y=\"208.27\" font-size=\"12\" text-anchor=\"middle\">5<\/text><text x=\"384\" y=\"208.27\" font-size=\"12\" text-anchor=\"middle\">6<\/text><text x=\"177.27\" y=\"264.58\" font-size=\"12\" text-anchor=\"end\">−2<\/text><text x=\"177.27\" y=\"231.13\" font-size=\"12\" text-anchor=\"end\">−1<\/text><text x=\"177.27\" y=\"164.22\" font-size=\"12\" text-anchor=\"end\">1<\/text><text x=\"177.27\" y=\"130.76\" font-size=\"12\" text-anchor=\"end\">2<\/text><text x=\"177.27\" y=\"97.31\" font-size=\"12\" text-anchor=\"end\">3<\/text><text x=\"177.27\" y=\"63.85\" font-size=\"12\" text-anchor=\"end\">4<\/text><text x=\"177.27\" y=\"30.4\" font-size=\"12\" text-anchor=\"end\">5<\/text><text x=\"177.27\" y=\"208.27\" font-size=\"12\" text-anchor=\"end\" class=\"i\">O<\/text><text x=\"326.09\" y=\"84.91\" font-size=\"14\" text-anchor=\"start\" class=\"b\">P<\/text><text x=\"225.73\" y=\"118.36\" font-size=\"14\" text-anchor=\"start\" class=\"c2 b\">C<\/text><\/svg>",
+      parts:[
+        { label:'', kind:'numeric', marks:1, ans:-2, tol:0, unit:"",
+          prompt:"Write down the <i>x<\/i>-coordinate of the image of <i>P<\/i>.",
+          ms:[{p:"A half turn puts <i>C<\/i> exactly halfway between <i>P<\/i> and its image. From <i>P<\/i> to <i>C<\/i> is 3 left and 1 down, so do that again from <i>C<\/i>: 1 − 3 = <b>−2<\/b>. The image is (−2, 1).<br> <span class=\"trap\">The trap:<\/span> −4 comes from turning about the origin. The centre of rotation is printed, and here it is (1, 2).<br> <span class=\"trap\">Check:<\/span> the midpoint of (4, 3) and (−2, 1) is (1, 2).", m:1, auto:true}] }
+      ]},
+
+    { n:7, kind:'parts',
+      stem:"<span class=\"subj maths\">Sequences<\/span> Here are the first five terms of a sequence.<div class=\"datalist\">4 &nbsp;&nbsp; 7 &nbsp;&nbsp; 12 &nbsp;&nbsp; 19 &nbsp;&nbsp; 28<\/div>",
+      parts:[
+        { label:'', kind:'numeric', marks:1, ans:147, tol:0, unit:"",
+          prompt:"Find the 12th term of the sequence.",
+          ms:[{p:"The differences are 3, 5, 7 and 9. They go up by 2 each time, so the rule contains <i>n<\/i><sup>2<\/sup>. Compare with 1, 4, 9, 16, 25: every term is 3 more, so the <i>n<\/i>th term is <i>n<\/i><sup>2<\/sup> + 3. The 12th term is 12<sup>2<\/sup> + 3 = <b>147<\/b>.<br> <span class=\"trap\">The trap:<\/span> 4 + 11 × 3 = 37 adds 3 every time. That fits only the first two terms.<br> <span class=\"trap\">Check:<\/span> <i>n<\/i> = 5 gives 5<sup>2<\/sup> + 3 = 28, the last term printed.", m:1, auto:true}] }
+      ]},
+
+    { n:8, kind:'parts',
+      stem:"<span class=\"subj maths\">Bounds<\/span> A regular pentagon has sides of length 8.4 cm, correct to 1 decimal place.",
+      parts:[
+        { label:'', kind:'numeric', marks:1, ans:41.75, tol:0, unit:"cm",
+          prompt:"Calculate the <b>lower bound<\/b> of its perimeter.",
+          ms:[{p:"The smallest a side can be is 8.35 cm. The perimeter is then 5 × 8.35 = <b>41.75 cm<\/b>.<br> <span class=\"trap\">The trap:<\/span> taking 0.05 off at the end, 42 − 0.05 = 41.95, moves only one of the five sides.<br> 5 × 8.45 = 42.25 is the upper bound.", m:1, auto:true}] }
+      ]},
+
+    { n:9, kind:'parts',
+      stem:"<span class=\"subj maths\">Probability<\/span> A box contains 2 red balls and 3 blue balls. Two balls are taken out at random <b>without replacement<\/b>.",
+      parts:[
+        { label:'', kind:'numeric', marks:1, ans:0.6, tol:0, unit:"", prob:true, show:"3/5 or 0.6",
+          prompt:"Find the probability that the two balls are <b>different<\/b> colours.",
+          ms:[{p:"Red then blue: <span class=\"fr\"><span>2<\/span><span class=\"vh\">/<\/span><span>5<\/span><\/span> × <span class=\"fr\"><span>3<\/span><span class=\"vh\">/<\/span><span>4<\/span><\/span> = <span class=\"fr\"><span>6<\/span><span class=\"vh\">/<\/span><span>20<\/span><\/span>. Blue then red: <span class=\"fr\"><span>3<\/span><span class=\"vh\">/<\/span><span>5<\/span><\/span> × <span class=\"fr\"><span>2<\/span><span class=\"vh\">/<\/span><span>4<\/span><\/span> = <span class=\"fr\"><span>6<\/span><span class=\"vh\">/<\/span><span>20<\/span><\/span>. Together, <span class=\"fr\"><span>12<\/span><span class=\"vh\">/<\/span><span>20<\/span><\/span> = <b>0.6<\/b>.<br> <span class=\"trap\">The trap:<\/span> 0.3 counts only one order. “Different colours” can happen in two.<br> 0.48 comes from putting the first ball back: 2 × 0.4 × 0.6 = 0.48.", m:1, auto:true}] }
+      ]},
+
+    { n:10, kind:'parts',
+      stem:"<span class=\"subj maths\">Graphs of functions<\/span> The graph of <i>y<\/i> = <i>x<\/i><sup>2<\/sup> − 2<i>x<\/i> is drawn on the grid. The equation <i>x<\/i><sup>2<\/sup> − 4<i>x<\/i> + 1 = 0 can be solved by drawing the line <i>y<\/i> = <i>a<\/i><i>x<\/i> − 1 on the same grid.", fig:"<svg viewBox=\"0 0 350 380\" style=\"max-width:350px\" role=\"img\" aria-label=\"The graph of y = x squared minus 2x for x from minus 2 to 4\"><line x1=\"16\" y1=\"364\" x2=\"16\" y2=\"26\" class=\"gr\"/><line x1=\"60\" y1=\"364\" x2=\"60\" y2=\"26\" class=\"gr\"/><line x1=\"104\" y1=\"364\" x2=\"104\" y2=\"26\" class=\"gr\"/><line x1=\"148\" y1=\"364\" x2=\"148\" y2=\"26\" class=\"gr\"/><line x1=\"192\" y1=\"364\" x2=\"192\" y2=\"26\" class=\"gr\"/><line x1=\"236\" y1=\"364\" x2=\"236\" y2=\"26\" class=\"gr\"/><line x1=\"280\" y1=\"364\" x2=\"280\" y2=\"26\" class=\"gr\"/><line x1=\"324\" y1=\"364\" x2=\"324\" y2=\"26\" class=\"gr\"/><line x1=\"16\" y1=\"364\" x2=\"324\" y2=\"364\" class=\"gr\"/><line x1=\"16\" y1=\"333.27\" x2=\"324\" y2=\"333.27\" class=\"gr\"/><line x1=\"16\" y1=\"302.55\" x2=\"324\" y2=\"302.55\" class=\"gr\"/><line x1=\"16\" y1=\"271.82\" x2=\"324\" y2=\"271.82\" class=\"gr\"/><line x1=\"16\" y1=\"241.09\" x2=\"324\" y2=\"241.09\" class=\"gr\"/><line x1=\"16\" y1=\"210.36\" x2=\"324\" y2=\"210.36\" class=\"gr\"/><line x1=\"16\" y1=\"179.64\" x2=\"324\" y2=\"179.64\" class=\"gr\"/><line x1=\"16\" y1=\"148.91\" x2=\"324\" y2=\"148.91\" class=\"gr\"/><line x1=\"16\" y1=\"118.18\" x2=\"324\" y2=\"118.18\" class=\"gr\"/><line x1=\"16\" y1=\"87.45\" x2=\"324\" y2=\"87.45\" class=\"gr\"/><line x1=\"16\" y1=\"56.73\" x2=\"324\" y2=\"56.73\" class=\"gr\"/><line x1=\"16\" y1=\"26\" x2=\"324\" y2=\"26\" class=\"gr\"/><line x1=\"16\" y1=\"302.55\" x2=\"336\" y2=\"302.55\" class=\"ax\"/><path d=\"M339 302.55 L330.84 306.35 L330.84 298.74 Z\" class=\"axh\"/><line x1=\"104\" y1=\"364\" x2=\"104\" y2=\"14\" class=\"ax\"/><path d=\"M104 11 L107.8 19.16 L100.2 19.16 Z\" class=\"axh\"/><path d=\"M16 56.73 L17.65 63.6 L19.3 70.38 L20.95 77.08 L22.6 83.69 L24.25 90.22 L25.9 96.65 L27.55 103.01 L29.2 109.27 L30.85 115.45 L32.5 121.54 L34.15 127.55 L35.8 133.47 L37.45 139.3 L39.1 145.05 L40.75 150.71 L42.4 156.28 L44.05 161.77 L45.7 167.17 L47.35 172.49 L49 177.72 L50.65 182.86 L52.3 187.91 L53.95 192.88 L55.6 197.77 L57.25 202.56 L58.9 207.27 L60.55 211.9 L62.2 216.43 L63.85 220.88 L65.5 225.25 L67.15 229.52 L68.8 233.72 L70.45 237.82 L72.1 241.84 L73.75 245.77 L75.4 249.62 L77.05 253.38 L78.7 257.05 L80.35 260.64 L82 264.14 L83.65 267.55 L85.3 270.88 L86.95 274.12 L88.6 277.27 L90.25 280.34 L91.9 283.32 L93.55 286.22 L95.2 289.03 L96.85 291.75 L98.5 294.38 L100.15 296.93 L101.8 299.4 L103.45 301.77 L105.1 304.06 L106.75 306.27 L108.4 308.38 L110.05 310.41 L111.7 312.36 L113.35 314.22 L115 315.99 L116.65 317.67 L118.3 319.27 L119.95 320.78 L121.6 322.21 L123.25 323.55 L124.9 324.8 L126.55 325.97 L128.2 327.05 L129.85 328.04 L131.5 328.95 L133.15 329.77 L134.8 330.51 L136.45 331.16 L138.1 331.72 L139.75 332.19 L141.4 332.58 L143.05 332.88 L144.7 333.1 L146.35 333.23 L148 333.27 L149.65 333.23 L151.3 333.1 L152.95 332.88 L154.6 332.58 L156.25 332.19 L157.9 331.72 L159.55 331.16 L161.2 330.51 L162.85 329.77 L164.5 328.95 L166.15 328.04 L167.8 327.05 L169.45 325.97 L171.1 324.8 L172.75 323.55 L174.4 322.21 L176.05 320.78 L177.7 319.27 L179.35 317.67 L181 315.99 L182.65 314.22 L184.3 312.36 L185.95 310.41 L187.6 308.38 L189.25 306.27 L190.9 304.06 L192.55 301.77 L194.2 299.4 L195.85 296.93 L197.5 294.38 L199.15 291.75 L200.8 289.03 L202.45 286.22 L204.1 283.32 L205.75 280.34 L207.4 277.27 L209.05 274.12 L210.7 270.88 L212.35 267.55 L214 264.14 L215.65 260.64 L217.3 257.05 L218.95 253.38 L220.6 249.62 L222.25 245.77 L223.9 241.84 L225.55 237.82 L227.2 233.72 L228.85 229.52 L230.5 225.25 L232.15 220.88 L233.8 216.43 L235.45 211.9 L237.1 207.27 L238.75 202.56 L240.4 197.77 L242.05 192.88 L243.7 187.91 L245.35 182.86 L247 177.72 L248.65 172.49 L250.3 167.17 L251.95 161.77 L253.6 156.28 L255.25 150.71 L256.9 145.05 L258.55 139.3 L260.2 133.47 L261.85 127.55 L263.5 121.54 L265.15 115.45 L266.8 109.27 L268.45 103.01 L270.1 96.65 L271.75 90.22 L273.4 83.69 L275.05 77.08 L276.7 70.38 L278.35 63.6 L280 56.73\" class=\"ln1\"/><text x=\"339\" y=\"293.55\" font-size=\"14.5\" text-anchor=\"middle\" class=\"i\">x<\/text><text x=\"117\" y=\"18\" font-size=\"14.5\" text-anchor=\"middle\" class=\"i\">y<\/text><text x=\"16\" y=\"317.55\" font-size=\"12\" text-anchor=\"middle\">−2<\/text><text x=\"60\" y=\"317.55\" font-size=\"12\" text-anchor=\"middle\">−1<\/text><text x=\"148\" y=\"317.55\" font-size=\"12\" text-anchor=\"middle\">1<\/text><text x=\"192\" y=\"317.55\" font-size=\"12\" text-anchor=\"middle\">2<\/text><text x=\"236\" y=\"317.55\" font-size=\"12\" text-anchor=\"middle\">3<\/text><text x=\"280\" y=\"317.55\" font-size=\"12\" text-anchor=\"middle\">4<\/text><text x=\"324\" y=\"317.55\" font-size=\"12\" text-anchor=\"middle\">5<\/text><text x=\"98\" y=\"368.4\" font-size=\"12\" text-anchor=\"end\">−2<\/text><text x=\"98\" y=\"337.67\" font-size=\"12\" text-anchor=\"end\">−1<\/text><text x=\"98\" y=\"276.22\" font-size=\"12\" text-anchor=\"end\">1<\/text><text x=\"98\" y=\"245.49\" font-size=\"12\" text-anchor=\"end\">2<\/text><text x=\"98\" y=\"214.76\" font-size=\"12\" text-anchor=\"end\">3<\/text><text x=\"98\" y=\"184.04\" font-size=\"12\" text-anchor=\"end\">4<\/text><text x=\"98\" y=\"153.31\" font-size=\"12\" text-anchor=\"end\">5<\/text><text x=\"98\" y=\"122.58\" font-size=\"12\" text-anchor=\"end\">6<\/text><text x=\"98\" y=\"91.85\" font-size=\"12\" text-anchor=\"end\">7<\/text><text x=\"98\" y=\"61.13\" font-size=\"12\" text-anchor=\"end\">8<\/text><text x=\"98\" y=\"30.4\" font-size=\"12\" text-anchor=\"end\">9<\/text><text x=\"98\" y=\"317.55\" font-size=\"12\" text-anchor=\"end\" class=\"i\">O<\/text><\/svg>",
+      parts:[
+        { label:'', kind:'numeric', marks:1, ans:2, tol:0, unit:"",
+          prompt:"Find the value of <i>a<\/i>.",
+          ms:[{p:"Rearrange so that one side is the curve you have: <i>x<\/i><sup>2<\/sup> − 4<i>x<\/i> + 1 = 0 is the same as <i>x<\/i><sup>2<\/sup> − 2<i>x<\/i> = 2<i>x<\/i> − 1. So the line is <i>y<\/i> = 2<i>x<\/i> − 1, and <i>a<\/i> = <b>2<\/b>.<br> <span class=\"trap\">The trap:<\/span> −4 is copied from the equation, and −2 has the sign the wrong way round.<br> <span class=\"trap\">Check:<\/span> take one side from the other: <i>x<\/i><sup>2<\/sup> − 2<i>x<\/i> − (2<i>x<\/i> − 1) = <i>x<\/i><sup>2<\/sup> − 4<i>x<\/i> + 1.", m:1, auto:true}] }
+      ]},
+
+    { n:11, kind:'parts',
+      stem:"<span class=\"subj maths\">Sets<\/span> The Venn diagram shows which of three clubs 40 students belong to.", fig:"<svg viewBox=\"0 0 390 330\" style=\"max-width:390px\" role=\"img\" aria-label=\"Three-set Venn diagram for Art, Music and Drama: single regions 8, 6 and 9; Art and Music only 5; Music and Drama only 3; Art and Drama only 4; all three 2; outside 3\"><rect x=\"8\" y=\"10\" width=\"374\" height=\"310\" rx=\"6\" class=\"ink\"/><text x=\"26\" y=\"33\" font-size=\"17\" text-anchor=\"middle\">ℰ<\/text><circle cx=\"145\" cy=\"128\" r=\"82\" class=\"ln1\"/><circle cx=\"245\" cy=\"128\" r=\"82\" class=\"ln1\"/><circle cx=\"195\" cy=\"212\" r=\"82\" class=\"ln1\"/><text x=\"83\" y=\"48\" font-size=\"14\" text-anchor=\"middle\" class=\"b\">Art<\/text><text x=\"307\" y=\"48\" font-size=\"14\" text-anchor=\"middle\" class=\"b\">Music<\/text><text x=\"293\" y=\"288\" font-size=\"14\" text-anchor=\"middle\" class=\"b\">Drama<\/text><text x=\"109\" y=\"122\" font-size=\"17\" text-anchor=\"middle\">8<\/text><text x=\"281\" y=\"122\" font-size=\"17\" text-anchor=\"middle\">6<\/text><text x=\"195\" y=\"266\" font-size=\"17\" text-anchor=\"middle\">9<\/text><text x=\"195\" y=\"108\" font-size=\"17\" text-anchor=\"middle\">5<\/text><text x=\"242\" y=\"186\" font-size=\"17\" text-anchor=\"middle\">3<\/text><text x=\"148\" y=\"186\" font-size=\"17\" text-anchor=\"middle\">4<\/text><text x=\"195\" y=\"164\" font-size=\"17\" text-anchor=\"middle\">2<\/text><text x=\"36\" y=\"308\" font-size=\"17\" text-anchor=\"middle\">3<\/text><\/svg>",
+      parts:[
+        { label:'', kind:'numeric', marks:1, ans:12, tol:0, unit:"students",
+          prompt:"How many students belong to <b>exactly two<\/b> of the clubs?",
+          ms:[{p:"“Exactly two” is the three regions where only two circles overlap: 5 + 3 + 4 = <b>12<\/b>.<br> <span class=\"trap\">The trap:<\/span> 14 also counts the 2 in the middle, who belong to all three. That is “<b>at least<\/b> two”.<br> Each number already belongs to its own region, so nothing has to be subtracted. On Drill 34 Q11 the answer given was 14 + 11 − 9 = 16: the 9 in the overlap was taken off, but neither number included it.", m:1, auto:true}] }
+      ]},
+
+    { n:12, kind:'parts',
+      stem:"<span class=\"subj maths\">Algebra<\/span> <i>y<\/i> = 5 − 2<i>x<\/i><sup>2<\/sup>",
+      parts:[
+        { label:'', kind:'numeric', marks:1, ans:-13, tol:0, unit:"",
+          prompt:"Find the value of <i>y<\/i> when <i>x<\/i> = −3.",
+          ms:[{p:"(−3)<sup>2<\/sup> = 9, and 2 × 9 = 18, so 5 − 18 = <b>−13<\/b>.<br> <span class=\"trap\">The trap:<\/span> taking (−3)<sup>2<\/sup> as −9 gives 5 + 18 = 23.<br> Only the <i>x<\/i> is squared, not the 2: 5 − 6<sup>2<\/sup> = −31 squares both. And 5 − 2 is not worked out first: (5 − 2) × 9 = 27.", m:1, auto:true}] }
+      ]},
+
+    { n:13, kind:'parts',
+      stem:"<span class=\"subj maths\">Quadratic problems<\/span> A rectangle has length (<i>x<\/i> + 5) cm and width <i>x<\/i> cm. Its area is 84 cm<sup>2<\/sup>.", fig:"<svg viewBox=\"0 0 330 180\" style=\"max-width:330px\" role=\"img\" aria-label=\"A rectangle with its length and width labelled in terms of x\"><path d=\"M40 26 L270 26 L270 130 L40 130 Z\" class=\"sh1\"/><path d=\"M40 26 L270 26 L270 130 L40 130 Z\" class=\"ln1\"/><text x=\"155\" y=\"154\" font-size=\"15\" text-anchor=\"middle\">(<tspan font-style=\"italic\">x<\/tspan> + 5) cm<\/text><text x=\"282\" y=\"83\" font-size=\"15\" text-anchor=\"start\"><tspan font-style=\"italic\">x<\/tspan> cm<\/text><\/svg>", figCap:"NOT TO SCALE",
+      parts:[
+        { label:'', kind:'numeric', marks:1, ans:38, tol:0, unit:"cm",
+          prompt:"Calculate the <b>perimeter<\/b> of the rectangle.",
+          ms:[{p:"<b>1.<\/b> Area: <i>x<\/i>(<i>x<\/i> + 5) = 84, so <i>x<\/i><sup>2<\/sup> + 5<i>x<\/i> − 84 = 0. <b>2.<\/b> (<i>x<\/i> + 12)(<i>x<\/i> − 7) = 0, so <i>x<\/i> = 7, because a length cannot be −12. <b>3.<\/b> The sides are 7 cm and 7 + 5 = 12 cm. <b>4.<\/b> Perimeter: 2 × (12 + 7) = <b>38 cm<\/b>.<br> <span class=\"trap\">The trap:<\/span> 7 is the width, not the perimeter. Solving the equation is the middle of this question, not the end.", m:1, auto:true}] }
+      ]}
+  ]
+};
+
+/* ---- where graded submissions are sent ----
+   Google Apps Script web-app /exec URL. Empty string = no endpoint configured, so a
+   graded paper falls back to the student downloading the answer packet. When set, a
+   graded paper auto-sends the student's answers to the teacher's Drive on submit and
+   keeps the download button as a manual backup. If the send can't be confirmed (e.g.
+   offline), the paper automatically downloads a backup copy to the student's device. */
+const SUBMIT_ENDPOINT = (location.protocol === 'https:' && !navigator.webdriver) ? 'https://script.google.com/macros/s/AKfycbzRhrIC73xujxBB-ZCrUt6pDFkEfbdIzAcJVt7S0_HqZyRD1pncHT7xcclXSbwWVPRp/exec' : '';   /* live site only: a local copy or an automated test browser never touches her record */
+
+/* ---- derive section labels & totals ---- */
+const TOTAL = PAPER.questions.reduce((s,q)=> s + (q.kind==='mcq' ? q.marks : q.parts.reduce((a,p)=>a+p.marks,0)), 0);
+/* GRADED = teacher-marked exam: no answer key in this file, nothing revealed to the student.
+   On submit the student only downloads their answers to send to the teacher. Set PAPER.graded = true. */
+const GRADED = !!PAPER.graded;
+/* A paper is fully auto-markable when it has NO subjective (text) answers — every part is MCQ or numeric.
+   A GRADED paper is never auto-marked here (it has no key), so it is treated as not-fully-auto. */
+const FULLY_AUTO = !GRADED && !PAPER.questions.some(q => q.kind==='parts' && q.parts.some(p => p.kind==='text'));
+
+/* ---- numeric answer parsing ----
+   Takes the FIRST number in what the student typed and ignores any trailing unit.
+   The old version stripped every non-digit, so "0.08 mol/dm3" kept the 3 of "dm3"
+   and became 0.083 — a CORRECT answer marked wrong (and inconsistently: "0.0800
+   mol/dm3" became 0.08003, which passed). Also handles "9,000", "$20", "25°" and
+   scientific notation, all of which the old strip mangled. */
+function numOf(v){
+  const s = String(v==null?'':v).replace(/[\u2212\u2012\u2013\u2014\u2015]/g,'-').replace(/\u2044/g,'/').replace(/,/g,'').trim();
+  /* A fraction (3/8) or a mixed number (2 3/4) is a complete answer: read it as one, not as its first digit. */
+  const f = s.match(/^[^\d.\-]*(-?)\s*(?:(\d+)\s+)?(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)/);
+  if(f && parseFloat(f[4]) !== 0){
+    const q = (f[2] ? parseFloat(f[2]) : 0) + parseFloat(f[3]) / parseFloat(f[4]);
+    return f[1] ? -q : q;
+  }
+  const m = s.replace(/\s/g,'').match(/-?\d*\.?\d+(?:[eE][-+]?\d+)?/);
+  return m ? parseFloat(m[0]) : NaN;
+}
+/* The ONE marking rule, used for the ticks and for the score.  A probability may be typed as a percentage. */
+function markNum(typed, ans, tol, prob, also){
+  let v = numOf(typed);
+  if(prob && /%/.test(String(typed))) v = v / 100;
+  if(also != null && also !== '' && Math.abs(v - also) <= 1e-9) return true;   /* the same answer to 3 significant figures */
+  return !isNaN(v) && Math.abs(v - ans) <= tol + 1e-9;
+}
+
+/* ---- DOM helpers ---- */
+const $ = id => document.getElementById(id);
+function esc(){}
+function lines(n){ let h='<div class="print-lines">'; for(let i=0;i<n;i++) h+='<div class="ln"></div>'; return h+'</div>'; }
+
+/* ---- render questions ---- */
+function msMarkup(ms, idPrefix){
+  const head = FULLY_AUTO ? 'Worked answer' : 'Mark scheme';
+  let h = '<div class="ms'+(FULLY_AUTO?' solution':'')+'" id="'+idPrefix+'-ms"><div class="ms-head">'+head
+        + (FULLY_AUTO ? '' : '<span class="self-note">tick each point you earned</span>')
+        + '</div><div class="ms-body">';
+  ms.forEach((pt,i)=>{
+    if(FULLY_AUTO){
+      h += '<div class="ms-point read"><span class="pt">'+pt.p+'</span></div>';
+    } else if(pt.auto){
+      h += '<label class="ms-point auto"><input type="checkbox" data-m="'+pt.m+'" data-auto="1" disabled>'
+         + '<span class="pt">'+pt.p+'</span><span class="pm">'+pt.m+' mk</span><span class="lock">AUTO</span></label>';
+    } else {
+      h += '<label class="ms-point"><input type="checkbox" data-m="'+pt.m+'">'
+         + '<span class="pt">'+pt.p+'</span><span class="pm">'+pt.m+' mk</span></label>';
+    }
+  });
+  return h + '</div></div>';
+}
+
+function figMarkup(svg, cap){
+  return '<div class="fig">'+svg+(cap?'<div class="fig-cap">'+cap+'</div>':'')+'</div>';
+}
+
+/* uploaded diagram photos, keyed by part id (pid) → {dataUrl, name} */
+var DRAW_IMAGES = {};
+
+function render(){
+  const wrap = $('questions');
+  let html = '';
+  let inA=false, inB=false;
+  PAPER.questions.forEach(q=>{
+    // section dividers
+    if(q.kind==='mcq' && !inA){ inA=true;
+      html += '<div class="sec-head"><div class="sec-label">Warm-up</div><h2>One multiple-choice item</h2><div class="sec-sub">Every wrong option here comes from one specific slip. Work out which slip produces each one.</div></div>'; }
+    if(q.kind!=='mcq' && !inB){ inB=true;
+      html += '<div class="sec-head"><div class="sec-label">The drill</div><h2>Twelve numerical answers</h2><div class="sec-sub">One mark each, no partial credit. Type just the number — the unit is printed for you.</div></div>'; }
+
+    const qMarks = q.kind==='mcq' ? q.marks : q.parts.reduce((a,p)=>a+p.marks,0);
+    html += '<div class="q" id="q'+q.n+'">';
+    html += '<div class="q-head"><span class="q-no">'+q.n+'</span><div class="q-stem">'+(q.stem||'')+'</div><span class="marks">['+qMarks+']</span></div>';
+    if(q.ctx) html += '<div class="ctx">'+q.ctx+'</div>';
+    if(q.fig) html += figMarkup(q.fig, q.figCap);
+
+    if(q.kind==='mcq'){
+      html += '<ul class="opts" data-q="'+q.n+'">';
+      q.options.forEach((opt,i)=>{
+        const key = String.fromCharCode(65+i);
+        html += '<li><label class="opt" data-i="'+i+'"><input type="radio" name="q'+q.n+'" value="'+i+'">'
+              + '<span><span class="opt-key">'+key+'</span> '+opt+'</span><span class="verdict"></span></label></li>';
+      });
+      html += '</ul>';
+      if(!GRADED) html += msMarkup(q.ms, 'q'+q.n);
+    } else {
+      q.parts.forEach((p,pi)=>{
+        const pid = 'q'+q.n+'p'+pi;
+        html += '<div class="part" id="'+pid+'">';
+        html += '<div><span class="part-label">'+p.label+'</span><span class="part-prompt">'+p.prompt+'</span><span class="marks-inline">['+p.marks+']</span></div>';
+        if(p.fig) html += figMarkup(p.fig, p.figCap);
+        if(p.kind==='numeric'){
+          html += '<div class="num-row">'+(p.unit==='$'?'<span class="num-unit">$</span>':'')+'<input class="num" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Answer to question '+q.n+'"'+(p.prob?' data-prob="1"':'')+(p.also!=null?' data-also="'+p.also+'"':'')+(p.show?' data-show="'+p.show+'"':'')+' data-ans="'+p.ans+'" data-tol="'+(p.tol||0)+'" placeholder="answer">'
+                + (p.unit && p.unit!=='$'?'<span class="num-unit">'+p.unit+'</span>':'')
+                + '<span class="num-verdict"></span></div>';
+          html += lines(1);
+        } else if(p.kind==='draw'){
+          html += '<div class="draw-row" data-pid="'+pid+'">'
+                + '<div class="draw-note">'+(p.drawNote||'Draw your diagram on paper, then take a clear photo and upload it here.')+'</div>'
+                + '<label class="draw-pick">📷 Upload / take a photo'
+                + '<input type="file" accept="image/*" capture="environment" class="draw-in" data-pid="'+pid+'"></label>'
+                + '<div class="draw-preview" id="'+pid+'-prev"></div></div>';
+          html += '<div class="draw-box"></div>';   // printable blank for hand-drawing
+        } else {
+          html += '<textarea class="ans" rows="'+(p.lines||3)+'" placeholder="Type your answer…"></textarea>';
+          html += lines(p.lines||3);
+        }
+        if(!GRADED) html += msMarkup(p.ms, pid);
+        html += '</div>';
+      });
+    }
+    html += '</div>';
+  });
+  wrap.innerHTML = html;
+}
+
+/* ---- state & engine ---- */
+let started=false, graded=false, mode='timed', secs=0, timerId=null, startedAt=0;
+
+function fmt(s){ const m=Math.floor(s/60), ss=s%60; return m+':'+String(ss).padStart(2,'0'); }
+
+function updateProgress(){
+  let done=0, tot=0;
+  PAPER.questions.forEach(q=>{
+    if(q.kind==='mcq'){ tot++; if(document.querySelector('input[name="q'+q.n+'"]:checked')) done++; }
+    else q.parts.forEach((p,pi)=>{ tot++;
+      const pid = 'q'+q.n+'p'+pi;
+      if(p.kind==='draw'){ if(DRAW_IMAGES[pid]) done++; return; }
+      const root = $(pid);
+      const f = root.querySelector('textarea.ans, input.num');
+      if(f && f.value.trim()!=='') done++;
+    });
+  });
+  $('progDone').textContent=done; $('progTot').textContent=tot;
+}
+
+function start(m){
+  if(started) return;
+  started=true; mode=m; graded=false;
+  $('front').classList.add('started');   // keep data + formulas visible during the paper
+  $('questions').classList.remove('locked');
+  setInputsEnabled(true);
+  $('examBar').classList.add('show');
+  $('modeTag').textContent = m==='timed' ? 'TIMED' : 'PRACTICE';
+  startedAt = performance.now();
+  if(m==='timed'){
+    secs = PAPER.duration*60;
+    $('timeLeft').textContent = fmt(secs);
+    timerId = setInterval(tick, 1000);
+  } else {
+    $('timeLeft').textContent = '∞';
+    $('btnSubmit').textContent = GRADED ? 'Finish & submit' : 'Finish & mark';
+    document.querySelector('.exam-bar .timer .lbl').textContent='NO LIMIT';
+  }
+  updateProgress();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function tick(){
+  secs--;
+  $('timeLeft').textContent = fmt(Math.max(0,secs));
+  const bar=$('examBar');
+  bar.classList.toggle('warn', secs<=300 && secs>60);
+  bar.classList.toggle('danger', secs<=60);
+  if(secs<=0){ clearInterval(timerId); submit(true); }
+}
+
+function autoCheckNumeric(){
+  document.querySelectorAll('input.num').forEach(inp=>{
+    const ans=parseFloat(inp.dataset.ans), tol=parseFloat(inp.dataset.tol)||0;
+    const ok = markNum(inp.value, ans, tol, inp.dataset.prob, inp.dataset.also);
+    const key = inp.dataset.show || String(ans).replace('-','−');
+    inp.classList.add(ok?'correct':'wrong');
+    const v=inp.parentElement.querySelector('.num-verdict');
+    v.textContent = ok ? '✓ correct' : ((inp.value.trim()==='')?'✗ no answer (ans: '+key+')':'✗ (ans: '+key+')');
+    v.style.color = ok ? 'var(--power)' : 'var(--force)';
+    // auto-tick the linked auto mark-scheme point
+    const part = inp.closest('.part');
+    const autoCb = part && part.querySelector('.ms-point.auto input[data-auto]');
+    if(autoCb){ autoCb.checked = ok; }
+  });
+}
+
+function gradeMCQ(){
+  PAPER.questions.filter(q=>q.kind==='mcq').forEach(q=>{
+    const chosen = document.querySelector('input[name="q'+q.n+'"]:checked');
+    const ci = chosen ? parseInt(chosen.value,10) : -1;
+    document.querySelectorAll('.opts[data-q="'+q.n+'"] .opt').forEach(opt=>{
+      const i=parseInt(opt.dataset.i,10);
+      opt.querySelector('input').disabled=true;
+      if(i===q.answer){ opt.classList.add('correct'); opt.querySelector('.verdict').textContent='✓ correct'; }
+      if(i===ci && ci!==q.answer){ opt.classList.add('wrong'); opt.querySelector('.verdict').textContent='✗ your answer'; }
+    });
+    // auto-tick the auto mark-scheme point
+    const cb = document.querySelector('#q'+q.n+'-ms .ms-point.auto input[data-auto]');
+    if(cb) cb.checked = (ci===q.answer);
+  });
+}
+
+function computeScore(){
+  let auto=0, self=0;
+  if(FULLY_AUTO){
+    PAPER.questions.forEach(q=>{
+      if(q.kind==='mcq'){
+        const chosen=document.querySelector('input[name="q'+q.n+'"]:checked');
+        if(chosen && parseInt(chosen.value,10)===q.answer) auto+=q.marks;
+      } else {
+        q.parts.forEach((p,pi)=>{
+          const inp=$('q'+q.n+'p'+pi).querySelector('input.num');
+          if(!inp) return;
+          const ans=parseFloat(inp.dataset.ans), tol=parseFloat(inp.dataset.tol)||0;
+          if(markNum(inp.value, ans, tol, inp.dataset.prob, inp.dataset.also)) auto+=p.marks;
+        });
+      }
+    });
+  } else {
+    document.querySelectorAll('.ms-point input:checked').forEach(cb=>{
+      const m=Number(cb.dataset.m);
+      if(cb.dataset.auto) auto+=m; else self+=m;
+    });
+  }
+  const total=auto+self;
+  $('scoreNum').textContent=total;
+  $('autoMarked').textContent=auto;
+  $('selfMarked').textContent=self;
+  const pct=Math.round(total/TOTAL*100);
+  $('scorePct').textContent=pct+'%';
+  $('scoreBand').textContent=band(pct);
+  return total;
+}
+
+/* NO grade equivalence on this file — deliberately. This is a 13-item, all-or-nothing
+   trap drill, so each band would be under 8 percentage points wide and a score here
+   predicts nothing about a grade. Mapping it to "Grade 3 / D–E" would be both
+   statistically meaningless and the opposite of what the drill is for. */
+function band(p){
+  if(p>=100) return 'Clean sweep — every demand read exactly';
+  if(p>=75) return 'Strong — reread the worked answer for anything you missed';
+  if(p>=50) return 'More than half right — the worked answers show the rest';
+  return 'This is exactly what the drill is for — read every worked answer above';
+}
+
+/* ---- one date voice for the page ----
+   The record stores ISO (2026-09-25); the screen shows "25 Sep 2026".
+   todayISO() is LOCAL, not UTC: the submission date must be the day she
+   actually sat the drill, and toISOString() names YESTERDAY before 05:30 IST. */
+function todayISO(){
+  var d = new Date(), p = function(n){ return (n < 10 ? '0' : '') + n; };
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+}
+function fmtDay(iso){
+  var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso == null ? '' : iso));
+  if(!m) return iso ? String(iso) : '—';
+  var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return (+m[3]) + ' ' + MON[(+m[2]) - 1] + ' ' + m[1];
+}
+function setSubmittedOn(iso){
+  var el = document.getElementById('submittedOn');
+  if(el) el.textContent = fmtDay(iso);
+}
+
+function blanks(){ return (+$('progTot').textContent) - (+$('progDone').textContent); }
+function submit(auto){
+  if(graded) return;
+  if(!auto && mode==='timed'){
+    const q = GRADED ? 'Submit the paper now? You will not be able to change your answers.'
+                     : 'You have '+fmt(Math.max(0,secs))+' left'+(blanks()?' and '+blanks()+' unanswered':'')+'.\n\nRead the last line of each question once more. Is your answer the thing it asks for, with the right sign and the rounding it prints?\n\nOK marks the drill, and you cannot change your answers after that. Cancel takes you back.';
+    if(!confirm(q)) return;
+  }
+  graded=true;
+  if(timerId){ clearInterval(timerId); timerId=null; }
+
+  // time taken
+  const elapsed = (performance.now()-startedAt)/1000;
+  $('timeTaken').textContent = mode==='timed'
+    ? fmt(Math.max(0, Math.round(PAPER.duration*60 - secs)))
+    : fmt(Math.round(elapsed));
+  if(!RESTORING) setSubmittedOn(todayISO());   // the day she sat it, for the result card
+
+  // lock inputs
+  document.querySelectorAll('textarea.ans, input.num, .draw-in').forEach(f=>f.disabled=true);
+  document.querySelectorAll('.draw-clear').forEach(b=>b.style.display='none');
+
+  // GRADED (teacher-marked): no key in this file — reveal nothing, show only the "submitted" card.
+  if(GRADED){
+    document.querySelectorAll('.opts input[type="radio"]').forEach(r=>r.disabled=true);
+    $('results').classList.add('show');
+    $('btnSubmit').textContent='✓ Submitted';
+    $('btnSubmit').disabled=true;
+    $('examBar').classList.remove('warn','danger');
+    sendSubmission();
+    $('results').scrollIntoView({behavior:'smooth'});
+    return;
+  }
+
+  gradeMCQ();
+  autoCheckNumeric();
+
+  // reveal all mark schemes
+  document.querySelectorAll('.ms').forEach(ms=>ms.classList.add('show'));
+
+  // enable self-mark recompute
+  document.querySelectorAll('.ms-point input:not([disabled])').forEach(cb=>{
+    cb.addEventListener('change', computeScore);
+  });
+
+  $('scoreDen').textContent=TOTAL;
+  var _score = computeScore();
+  if(!RESTORING) freezeAttempt(_score);   // finished attempt becomes a permanent report
+
+  $('results').classList.add('show');
+  $('btnSubmit').textContent='✓ Submitted';
+  $('btnSubmit').disabled=true;
+  $('examBar').classList.remove('warn','danger');
+  if(!RESTORING) setTimeout(function(){ $('results').scrollIntoView({behavior:'smooth', block:'start'}); }, 80);
+}
+
+/* ---- export answers for teacher AI-marking ---- */
+function stripTags(s){
+  return (s||'').replace(/<[^>]+>/g,'')
+    .replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>')
+    .replace(/&deg;/g,'°').replace(/\s+/g,' ').trim();
+}
+function buildMarkingExport(){
+  let out=(GRADED?'EXAM PAPER — STUDENT ANSWERS (for the teacher to grade)':'PRACTICE PAPER — ANSWERS FOR MARKING')+'\n';
+  out+='Paper: '+document.title+'\n';
+  out+='Marks available: '+TOTAL+'\n';
+  out+='='.repeat(64)+'\n\n';
+  PAPER.questions.forEach(q=>{
+    if(q.kind==='mcq'){
+      const chosen=document.querySelector('input[name="q'+q.n+'"]:checked');
+      const ci=chosen?parseInt(chosen.value,10):-1;
+      out+='Q'+q.n+'  (MCQ, '+q.marks+' mark)\n'+stripTags(q.stem)+'\n';
+      q.options.forEach((o,i)=>{ out+='   '+String.fromCharCode(65+i)+') '+stripTags(o)+'\n'; });
+      out+='   STUDENT ANSWER: '+(ci>=0?String.fromCharCode(65+ci):'(blank)')+'\n';
+      if(!GRADED) out+='   CORRECT: '+String.fromCharCode(65+q.answer)+'\n';
+      out+='\n';
+    } else {
+      out+='Q'+q.n+'  '+stripTags(q.stem||'')+'\n';
+      if(q.ctx) out+='   ['+stripTags(q.ctx)+']\n';
+      q.parts.forEach((p,pi)=>{
+        const pid='q'+q.n+'p'+pi;
+        const root=$(pid);
+        let val;
+        if(p.kind==='draw'){
+          val = DRAW_IMAGES[pid] ? '[diagram photo attached: '+(DRAW_IMAGES[pid].name||pid)+']' : '(no diagram uploaded)';
+        } else {
+          const f=root?root.querySelector('textarea.ans, input.num'):null;
+          val=f?f.value.trim():'';
+        }
+        out+='  '+p.label+' ('+p.marks+' mk) '+stripTags(p.prompt)+'\n';
+        out+='     STUDENT ANSWER: '+(val||'(blank)')+'\n';
+        if(!GRADED) out+='     MARK SCHEME: '+p.ms.map(m=>stripTags(m.p)+' ['+m.m+']').join('  |  ')+'\n';
+        out+='\n';
+      });
+    }
+  });
+  out+='='.repeat(64)+'\n';
+  if(GRADED){
+    out+='FOR THE TEACHER: grade these answers against your own answer key for this paper.\n';
+    out+='(No mark scheme is included in this file — that is by design.)\n';
+  } else {
+    out+='FOR THE MARKER (AI): award marks strictly per each MARK SCHEME.\n';
+    out+='For every part give marks awarded / max, which points were met, and one line of feedback.\n';
+    out+='End with TOTAL / '+TOTAL+' and a percentage. Do NOT give a grade — this is a precision drill, not a graded paper.\n';
+  }
+  return out;
+}
+/* ---- auto-send a graded submission to the teacher's Drive endpoint ---- */
+function sendSubmission(){
+  if(!SUBMIT_ENDPOINT) return;                 // not configured → student uses the download button
+  var images = Object.keys(DRAW_IMAGES).map(function(pid){ return { part:pid, name:DRAW_IMAGES[pid].name, dataUrl:DRAW_IMAGES[pid].dataUrl }; });
+  var payload = JSON.stringify({ title:document.title, submittedAt:new Date().toISOString(), packet:buildMarkingExport(), images:images });
+  try{ localStorage.setItem('lastSubmission:'+document.title, payload); }catch(e){}   // local backup
+  var st=$('sendStatus');
+  // CORS mode (NOT no-cors) so we can READ the server's reply and show success ONLY when the
+  // file was actually saved. Apps Script returns Access-Control-Allow-Origin:* on /exec and its
+  // redirect, and a text/plain body is a CORS-safelisted request (no preflight is triggered).
+  fetch(SUBMIT_ENDPOINT, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:payload})
+    .then(function(r){ if(!r.ok) throw new Error('http '+r.status); return r.text(); })
+    .then(function(t){
+      var ok=false;
+      try{ ok = (JSON.parse(t).ok===true); }catch(e){ ok = /(^|[^a-z])ok([^a-z]|$)/i.test(t||''); }  // accept {"ok":true} or legacy "ok"
+      if(!ok) throw new Error('server did not confirm');
+      if(st) st.textContent='✅ Confirmed — your answers have been received by your teacher.';
+    })
+    .catch(function(){
+      try{ downloadAnswers(); }catch(e){}                          // bonus: auto-save a copy to the student's device so answers are never lost if the send failed
+      if(st) st.innerHTML='⚠ <b>Not confirmed.</b> We could not confirm your answers were received, so a backup copy has been <b>downloaded to this device automatically</b> — please send that file to your teacher. (If it didn’t download, tap “⬇ Download a backup copy” below.)';
+      var d=$('downloadBtn'); if(d) d.style.display='';            // keep the manual fallback button visible too
+    });
+}
+function downloadAnswers(){
+  const blob=new Blob([buildMarkingExport()],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=document.title.replace(/[:\\/?*"<>|]/g,' -')+' — answers.txt';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+
+/* ---- diagram photo upload (downscale in-browser, keep payload small) ---- */
+function handleDrawFile(input){
+  var pid = input.dataset.pid;
+  var file = input.files && input.files[0];
+  if(!file){ return; }
+  var reader = new FileReader();
+  reader.onload = function(ev){
+    var img = new Image();
+    img.onload = function(){
+      var max = 1400, w = img.width, h = img.height;
+      if(w > max || h > max){ var s = Math.min(max/w, max/h); w = Math.round(w*s); h = Math.round(h*s); }
+      var c = document.createElement('canvas'); c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      var dataUrl;
+      try { dataUrl = c.toDataURL('image/jpeg', 0.82); }
+      catch(e){ dataUrl = ev.target.result; }   // fallback to original
+      DRAW_IMAGES[pid] = { dataUrl: dataUrl, name: file.name || (pid+'.jpg') };
+      var prev = $(pid+'-prev');
+      if(prev){
+        prev.classList.add('show');
+        prev.innerHTML = '<img src="'+dataUrl+'" alt="your diagram">'
+          + '<div class="draw-meta">'+ (file.name||'photo') +' · uploaded</div>'
+          + '<button type="button" class="draw-clear" data-pid="'+pid+'">remove</button>';
+      }
+      if(!graded && started) updateProgress();
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+function clearDrawFile(pid){
+  delete DRAW_IMAGES[pid];
+  var prev = $(pid+'-prev'); if(prev){ prev.classList.remove('show'); prev.innerHTML=''; }
+  var inp = document.querySelector('.draw-in[data-pid="'+pid+'"]'); if(inp) inp.value='';
+  if(!graded && started) updateProgress();
+}
+
+/* ---- wire up ---- */
+render();
+function setInputsEnabled(on){ document.querySelectorAll('.opt input, textarea.ans, input.num, .draw-in').forEach(f=>{ f.disabled=!on; }); }
+$('questions').classList.add('locked');
+setInputsEnabled(false);
+if(FULLY_AUTO){
+  var _db=$('downloadBtn'); if(_db) _db.style.display='none';
+  var _sr=$('selfRow'); if(_sr) _sr.style.display='none';
+  var _dc=document.querySelector('.disclaimer');
+  if(_dc) _dc.textContent='This drill is marked automatically. It is a 13-item precision check, not a graded paper — the score counts traps caught, and says nothing about a grade.';
+}
+if(GRADED){
+  document.body.classList.add('graded');
+  var _sp=$('startPractice'); if(_sp) _sp.style.display='none';    // graded: timed exam only, no practice mode
+  var _stt=$('startTimed'); if(_stt) _stt.textContent='▶ Start exam';
+  var _sw=$('scoreWrap'); if(_sw) _sw.style.display='none';        // hide score / breakdown
+  var _rt=$('resultsTitle'); if(_rt) _rt.textContent='Paper submitted';
+  var _rv=$('reviewBtn'); if(_rv) _rv.style.display='none';        // nothing to review
+  var _dc2=document.querySelector('.disclaimer'); if(_dc2) _dc2.style.display='none';
+  var _gd=$('downloadBtn');
+  if(SUBMIT_ENDPOINT){
+    if(_gd){ _gd.style.display=''; _gd.textContent='⬇ Download a backup copy'; }   // ALWAYS offer a manual backup: mode:'no-cors' can't confirm the save, so "submitted" is never proof
+    var _sm=$('submittedMsg');
+    if(_sm) _sm.innerHTML='✅ <b>Paper submitted.</b> <span id="sendStatus">Submitting your answers…</span>';
+  } else {
+    if(_gd) _gd.textContent='⬇ Download your answers';            // fallback → manual download + send
+  }
+}
+$('metaTime').textContent = PAPER.duration+' minutes';
+$('metaMarks').textContent = TOTAL+' marks';
+$('scoreDen').textContent = TOTAL;
+$('timeLeft').textContent = fmt(PAPER.duration*60);
+updateProgress();
+
+document.addEventListener('input', e=>{ if(!graded && started) updateProgress(); });
+document.addEventListener('change', e=>{
+  if(e.target && e.target.classList && e.target.classList.contains('draw-in')){ handleDrawFile(e.target); return; }
+  if(!graded && started) updateProgress();
+});
+document.addEventListener('click', e=>{
+  if(e.target && e.target.classList && e.target.classList.contains('draw-clear')){ clearDrawFile(e.target.dataset.pid); }
+});
+
+$('startTimed').addEventListener('click', ()=>start('timed'));
+$('startPractice').addEventListener('click', ()=>start('practice'));
+$('btnSubmit').addEventListener('click', ()=>submit(false));
+$('printBtn').addEventListener('click', ()=>window.print());
+$('printBtn2').addEventListener('click', ()=>window.print());
+$('reviewBtn').addEventListener('click', ()=>$('questions').scrollIntoView({behavior:'smooth'}));
+/* ---- TEACHER-ONLY RESET --------------------------------------------------
+   A finished drill is a record, not a reusable blank. Clearing it and retaking
+   is a teacher action, not a student one, so the retake button is hidden unless
+   the page is opened with the teacher marker in the URL (#teacher or ?teacher).
+   Nothing is stored, so a student's device never becomes "teacher" by accident;
+   the marker names no secret, so reading the source grants a student nothing. */
+var IS_TEACHER = /teacher/i.test(location.hash) || /teacher/i.test(location.search);
+(function(){ var rt=$('retakeBtn'); if(rt && !IS_TEACHER) rt.style.display='none'; })();
+$('retakeBtn').addEventListener('click', function(){
+  if(!IS_TEACHER){ alert('Only your teacher can reset this drill.'); return; }
+  if(!DNUM){ location.reload(); return; }
+  if(!confirm('Clear the saved report and take this drill again?\n\nThe report from your last attempt will be replaced.')) return;
+  var p=progLoad(); p[TICK_ID]=false; p[REP_ID]=null; progSave(p);
+  var done=function(){ location.reload(); };
+  if(!SUBMIT_ENDPOINT){ done(); return; }
+  var patch={}; patch[TICK_ID]=false; patch[REP_ID]=null;
+  fetch(SUBMIT_ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body:JSON.stringify({type:'progress',data:patch})}).then(done, done);
+});
+$('downloadBtn').addEventListener('click', downloadAnswers);
+
+/* ---- FROZEN REPORT -----------------------------------------------------------
+   A finished drill is a record, not a reusable blank. On submit we save her raw
+   answers; on every later open we replay them through the SAME grading path, so
+   the report she reopens is identical to the one she saw when she finished.
+   We deliberately store ANSWERS, never a rendered snapshot -- a snapshot would
+   drift the moment the marking code changed.
+
+   It lives in the shared 'studyProgress' object so the tick and the score reach
+   the hub and her other device. It is kept COMPACT on purpose: the Apps Script
+   record is one ScriptProperties value (9KB ceiling, ~0.5KB used today), so the
+   answers are a single pipe-joined positional string, not a per-question object. */
+var RESTORING = false;
+var PKEY = 'studyProgress';
+var DNUM = (function(){
+  var m = /precision-drill-(\d+)/i.exec(location.pathname);
+  if(!m) m = /Precision Drill\s+(\d+)/i.exec(document.title);   // fall back to the title, so a rename can't silently disable freezing
+  return m ? m[1] : null;
+})();
+var TICK_ID = 'drill:' + DNUM, REP_ID = 'drillRep:' + DNUM;
+
+function progLoad(){ try { return JSON.parse(localStorage.getItem(PKEY) || '{}') || {}; } catch(e){ return {}; } }
+function progSave(o){ try { localStorage.setItem(PKEY, JSON.stringify(o)); } catch(e){} }
+
+/* One slot per MCQ and per part, in paper order. A published drill never changes,
+   so position is a stable key -- and a length mismatch means it did, so we bail
+   rather than paste her answers against the wrong questions. */
+function answerSlots(){
+  var s = [];
+  PAPER.questions.forEach(function(q){
+    if(q.kind === 'mcq') s.push({ mcq: q.n });
+    else q.parts.forEach(function(p, pi){ s.push({ part: 'q' + q.n + 'p' + pi }); });
+  });
+  return s;
+}
+function collectAnswers(){
+  return answerSlots().map(function(s){
+    if(s.mcq != null){
+      var c = document.querySelector('input[name="q' + s.mcq + '"]:checked');
+      return c ? c.value : '';
+    }
+    var root = $(s.part), f = root && root.querySelector('input.num, textarea.ans');
+    return encodeURIComponent(f ? f.value : '');
+  }).join('|');
+}
+function applyAnswers(str){
+  var vals = String(str == null ? '' : str).split('|'), sl = answerSlots();
+  if(vals.length !== sl.length) return false;
+  for(var i = 0; i < sl.length; i++){
+    var s = sl[i], v = vals[i];
+    if(s.mcq != null){
+      if(v === '') continue;
+      var r = document.querySelector('input[name="q' + s.mcq + '"][value="' + v + '"]');
+      if(r) r.checked = true;
+    } else {
+      var root = $(s.part), f = root && root.querySelector('input.num, textarea.ans');
+      if(f){ try { f.value = decodeURIComponent(v); } catch(e){ f.value = v; } }
+    }
+  }
+  return true;
+}
+
+/* Save the finished attempt. The shared record is written MERGE-ONLY: a full
+   snapshot from here would wipe ticks this device has not pulled yet. */
+function freezeAttempt(score){
+  if(!DNUM) return;
+  var rep = { v:1, s:score, t:TOTAL, md:mode, tm:$('timeTaken').textContent,
+              d:todayISO(), a:collectAnswers() };
+  var p = progLoad(); p[TICK_ID] = true; p[REP_ID] = rep; progSave(p);
+  if(!SUBMIT_ENDPOINT) return;
+  var patch = {}; patch[TICK_ID] = true; patch[REP_ID] = rep;
+  fetch(SUBMIT_ENDPOINT, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body: JSON.stringify({ type:'progress', data:patch }) }).catch(function(){});
+  /* Full per-question detail to the teacher's Drive folder -- the hub only ever
+     carries a score, and a score does not say WHICH trap was missed. */
+  try {
+    fetch(SUBMIT_ENDPOINT, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body: JSON.stringify({ title: document.title + ' (score ' + score + '/' + TOTAL + ')',
+                             submittedAt: new Date().toISOString(),
+                             packet: buildMarkingExport(), images: [] }) }).catch(function(){});
+  } catch(e){}
+}
+
+/* Replay a saved attempt into the page, then run the ordinary submit path. */
+function showFrozen(rep){
+  if(!rep || rep.v !== 1 || graded) return;
+  RESTORING = true;
+  started = true; mode = rep.md || 'timed';
+  $('front').classList.add('started');
+  $('questions').classList.remove('locked');
+  setInputsEnabled(true);
+  if(!applyAnswers(rep.a)){ RESTORING = false; return; }
+  submit(true);
+  $('timeTaken').textContent = rep.tm || '—';
+  setSubmittedOn(rep.d);
+  $('resultsTitle').textContent = 'Your marked report';
+  var bar = document.createElement('div');
+  bar.className = 'frozen-bar';
+  bar.innerHTML = '🔒 <b>Drill completed on ' + fmtDay(rep.d) + '.</b> This is your marked report — ' +
+                  'your answers, what was right and wrong, the mark scheme and your score. ' +
+                  'It stays here every time you open this drill.' +
+                  '<span class="fb-score">' + rep.s + ' / ' + rep.t + '</span>';
+  var qs = $('questions');
+  if(qs && qs.parentNode && !document.querySelector('.frozen-bar')) qs.parentNode.insertBefore(bar, qs);
+  var rt = $('retakeBtn'); if(rt) rt.textContent = '↺ Clear and retake';
+  window.scrollTo(0, 0);
+  RESTORING = false;
+}
+
+/* On open: show the local report at once (no network wait), then reconcile with
+   the shared record so an attempt made on her other device also opens frozen. */
+(function(){
+  if(!DNUM) return;
+  var local = progLoad();
+  if(local[REP_ID]) showFrozen(local[REP_ID]);
+  if(!SUBMIT_ENDPOINT) return;
+  fetch(SUBMIT_ENDPOINT + '?progress=1&t=' + Date.now())
+    .then(function(r){ return r.text(); })
+    .then(function(t){
+      var c; try { c = JSON.parse(t); } catch(e){ return; }
+      if(!c || typeof c !== 'object' || c.error) return;
+      var cur = progLoad(), changed = false;
+      for(var k in c){ if(JSON.stringify(cur[k]) !== JSON.stringify(c[k])){ cur[k] = c[k]; changed = true; } }
+      if(changed) progSave(cur);
+      if(!graded && c[REP_ID]) showFrozen(c[REP_ID]);
+    }).catch(function(){});
+})();
+
+/* ---- theme toggle ---- */
+(function(){
+  const body=document.body, btn=$('themeToggle');
+  const SUN='☀', MOON='☾';
+  function safeGet(){try{return localStorage.getItem('hub-theme');}catch(e){return null;}}
+  function safeSet(v){try{localStorage.setItem('hub-theme',v);}catch(e){}}
+  function apply(t){ body.setAttribute('data-theme',t);
+    btn.textContent=(t==='dark')?SUN:MOON;
+    btn.setAttribute('aria-label',(t==='dark')?'Switch to light theme':'Switch to dark theme'); }
+  let startT=safeGet();
+  if(!startT) startT=(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark';
+  apply(startT);
+  btn.addEventListener('click', ()=>{ const n=body.getAttribute('data-theme')==='dark'?'light':'dark'; apply(n); safeSet(n); });
+})();
+</script>
+</body>
+</html>
